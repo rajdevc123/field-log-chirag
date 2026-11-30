@@ -3,8 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, useMotionValue } from 'framer-motion';
-import * as THREE from 'three';
-import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import { easeOutExpo } from './easings';
 import { BodyCopyMedium, BodyCopySmall } from './Text';
 import { SiteNav } from './SiteNav';
@@ -187,116 +185,145 @@ function BackgroundCanvas() {
       }
     }
 
-    // 2. Stefan's exact #066bbd Cursor Trail (<Trail color="#066bbd" interval={12} attenuation={n => 0.15 * n} />)
+    // 2. Oscilloscope cursor — the cursor's recent path drawn as a signal trace.
+    // Still cursor = flat line that fades out; faster movement = larger, denser wave.
     const tCanvas = trailCanvasRef.current;
     let trailRaf = 0;
     let cleanupTrail = () => {};
 
-    if (tCanvas) {
-      let width = window.innerWidth;
-      let height = window.innerHeight;
+    const ctx = tCanvas?.getContext('2d');
+    if (tCanvas && ctx) {
+      const accent =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue('--color-accent')
+          .trim() || '#b24a2c';
 
-      const renderer = new THREE.WebGLRenderer({
-        canvas: tCanvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-      renderer.setSize(width, height, false);
-      renderer.toneMapping = THREE.NoToneMapping;
+      const MAX_POINTS = 40; // samples kept along the trace
+      const MAX_AGE = 420; // ms a sample lives before falling off the tail
+      const MAX_AMP = 11; // px, peak wave height at full speed
+      const WAVELENGTH = 22; // px of path per wave cycle
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.OrthographicCamera(
-        -width / 2,
-        width / 2,
-        height / 2,
-        -height / 2,
-        0.1,
-        1000
-      );
-      camera.position.set(0, 0, 5);
-
-      const pointCount = 10; // length = 1 -> 10 points in @react-three/drei Trail.js
-      const points = new Float32Array(pointCount * 3);
-      const geometry = new MeshLineGeometry();
-      const material = new MeshLineMaterial({
-        lineWidth: 0.1 * 0.2, // width = 0.2 -> 0.02
-        color: new THREE.Color('#066bbd'),
-        sizeAttenuation: 1,
-        resolution: new THREE.Vector2(width, height),
-      });
-      material.toneMapped = false;
-
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.frustumCulled = false;
-      scene.add(mesh);
-
-      const mouse = { x: 0, y: 0 };
-      let frameCount = 0;
-      let idleSteps = 0;
-      let isLooping = false;
-
-      for (let i = 0; i < pointCount; i++) {
-        const offset = i * 3;
-        points[offset] = 0;
-        points[offset + 1] = 0;
-        points[offset + 2] = 0;
-      }
-      geometry.setPoints(points, (n: number) => 0.15 * n);
-
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
       const resizeTrail = () => {
         width = window.innerWidth;
         height = window.innerHeight;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.setSize(width, height, false);
-        camera.left = -width / 2;
-        camera.right = width / 2;
-        camera.top = height / 2;
-        camera.bottom = -height / 2;
-        camera.updateProjectionMatrix();
-        material.resolution.set(width, height);
-        renderer.render(scene, camera);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        tCanvas.width = Math.round(width * dpr);
+        tCanvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
+      resizeTrail();
 
-      const drawTrail = () => {
-        const worldX = mouse.x * (width / 2);
-        const worldY = mouse.y * (height / 2);
+      const samples: { x: number; y: number; t: number }[] = [];
+      const mouse = { x: -1, y: -1 };
+      let energy = 0; // smoothed cursor speed, 0..1
+      let phase = 0;
+      let last = performance.now();
+      let lastMove = 0;
+      let running = false;
 
-        if (frameCount === 0) {
-          const lastOffset = (pointCount - 1) * 3;
-          const dx = Math.abs(points[lastOffset] - worldX);
-          const dy = Math.abs(points[lastOffset + 1] - worldY);
-          if (dx < 0.5 && dy < 0.5) {
-            idleSteps++;
-          } else {
-            idleSteps = 0;
+      const draw = (now: number) => {
+        const dt = Math.min(now - last, 50);
+        last = now;
+
+        samples.push({ x: mouse.x, y: mouse.y, t: now });
+        while (samples.length > MAX_POINTS || (samples.length && now - samples[0].t > MAX_AGE)) {
+          samples.shift();
+        }
+
+        // Speed from the newest few samples drives the wave amplitude.
+        let travel = 0;
+        const n = samples.length;
+        for (let i = Math.max(1, n - 4); i < n; i++) {
+          travel += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+        }
+        const speed = Math.min(1, travel / Math.max(dt, 1) / 2.2);
+        energy += (speed - energy) * Math.min(1, dt / 90);
+        phase += dt * (0.006 + energy * 0.018);
+
+        ctx.clearRect(0, 0, width, height);
+
+        if (n > 1) {
+          // Walk the path from the cursor back along the tail, resampled every
+          // STEP px, offsetting each point along its normal by a sine measured
+          // in path distance so the wave stays even at any cursor speed.
+          const STEP = 3;
+          const pts: { x: number; y: number; a: number }[] = [];
+          let dist = 0;
+          let nx = 0;
+          let ny = 0;
+          const emit = (x: number, y: number, t: number) => {
+            const life = Math.max(0, 1 - (now - t) / MAX_AGE); // 1 at the head, 0 at the tail
+            const head = Math.min(1, dist / 18); // pin the wave to zero at the cursor
+            const amp = MAX_AMP * energy * head * life;
+            const off = Math.sin((dist / WAVELENGTH) * Math.PI * 2 - phase) * amp;
+            pts.push({ x: x + nx * off, y: y + ny * off, a: life });
+          };
+          for (let i = n - 1; i > 0; i--) {
+            const q = samples[i];
+            const p = samples[i - 1];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const seg = Math.hypot(dx, dy);
+            if (seg < 0.01) continue;
+            // Ease the normal between segments so corners don't kink the wave.
+            const k = nx === 0 && ny === 0 ? 1 : 0.35;
+            nx += (-dy / seg - nx) * k;
+            ny += (dx / seg - ny) * k;
+            const nl = Math.hypot(nx, ny) || 1;
+            nx /= nl;
+            ny /= nl;
+            const steps = Math.ceil(seg / STEP);
+            for (let s = 0; s < steps; s++) {
+              const f = s / steps;
+              emit(q.x + dx * f, q.y + dy * f, q.t + (p.t - q.t) * f);
+              dist += seg / steps;
+            }
           }
+          const tail = samples[0];
+          emit(tail.x, tail.y, tail.t);
 
-          points.copyWithin(0, 3);
-          points[lastOffset] = worldX;
-          points[lastOffset + 1] = worldY;
-          points[lastOffset + 2] = 0;
-          geometry.setPoints(points, (n: number) => 0.15 * n);
-          renderer.render(scene, camera);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = accent;
+          // Phosphor glow, then the sharp trace on top.
+          for (const pass of [
+            { w: 4, alpha: 0.12 },
+            { w: 1.25, alpha: 0.9 },
+          ]) {
+            ctx.lineWidth = pass.w;
+            for (let i = 1; i < pts.length; i++) {
+              ctx.globalAlpha = pass.alpha * pts[i].a;
+              ctx.beginPath();
+              ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+              ctx.lineTo(pts[i].x, pts[i].y);
+              ctx.stroke();
+            }
+          }
+          ctx.globalAlpha = 1;
         }
-        frameCount = (frameCount + 1) % 12;
 
-        if (idleSteps <= pointCount) {
-          trailRaf = requestAnimationFrame(drawTrail);
-        } else {
-          isLooping = false;
+        // Stop once the trace has collapsed onto a resting cursor.
+        const settled = now - lastMove > MAX_AGE && energy < 0.01;
+        if (settled) {
+          ctx.clearRect(0, 0, width, height);
+          samples.length = 0;
+          running = false;
+          return;
         }
+        trailRaf = requestAnimationFrame(draw);
       };
 
       const onMove = (e: MouseEvent) => {
-        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-        idleSteps = 0;
-        if (!isLooping) {
-          isLooping = true;
-          frameCount = 0;
-          trailRaf = requestAnimationFrame(drawTrail);
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        lastMove = performance.now();
+        if (!running) {
+          running = true;
+          last = performance.now();
+          trailRaf = requestAnimationFrame(draw);
         }
       };
 
@@ -307,9 +334,6 @@ function BackgroundCanvas() {
         cancelAnimationFrame(trailRaf);
         window.removeEventListener('resize', resizeTrail);
         window.removeEventListener('mousemove', onMove);
-        geometry.dispose();
-        material.dispose();
-        renderer.dispose();
       };
     }
 

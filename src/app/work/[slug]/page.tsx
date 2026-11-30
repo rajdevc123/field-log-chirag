@@ -47,10 +47,26 @@ export function generateMetadata({
       title: 'Project Not Found | Chirag Rajdeo',
     };
   }
+  const title = `Chirag Rajdeo | ${project.title}`;
+  // Setting openGraph here replaces the root one, so name the image too:
+  // the project's own raster thumbnail, else the shared site card.
+  const ogImage = /\.(jpe?g|png|webp)$/i.test(project.thumbnail)
+    ? project.thumbnail
+    : '/opengraph-image';
+  const description =
+    project.summary?.join(' ') || `${project.title} — ${project.role}`;
   return {
-    title: `Chirag Rajdeo | ${project.title}`,
-    description:
-      project.summary?.join(' ') || `${project.title} — ${project.role}`,
+    title,
+    description,
+    alternates: { canonical: `/work/${project.slug}` },
+    openGraph: {
+      type: 'article',
+      title,
+      description,
+      url: `/work/${project.slug}`,
+      images: [ogImage],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
   };
 }
 

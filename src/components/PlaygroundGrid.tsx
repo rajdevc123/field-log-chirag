@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import type { PlaygroundItem } from '@/content/getPlayground';
@@ -29,6 +30,14 @@ function isImageSrc(src: string) {
 
 function isHtmlSrc(src: string) {
   return /\.html(\?.*)?$/i.test(src);
+}
+
+const playgroundHref = (slug: string) =>
+  `/playground?open=${encodeURIComponent(slug)}`;
+
+/** Let modified clicks (new tab, etc.) fall through to the browser. */
+function isPlainClick(e: React.MouseEvent) {
+  return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 }
 
 function PlaygroundMediaViewer({ item }: { item: PlaygroundItem }) {
@@ -171,6 +180,7 @@ function PlaygroundMediaViewer({ item }: { item: PlaygroundItem }) {
             playsInline
             controls
             preload="metadata"
+            poster={item.poster || undefined}
             className="Playground_videoElement"
           />
         </div>
@@ -197,6 +207,10 @@ function PlaygroundMediaViewer({ item }: { item: PlaygroundItem }) {
 
 export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  // True when the open piece was pushed onto history from this page, so
+  // closing it can step back instead of stacking another grid entry.
+  const openedFromGridRef = useRef(false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(
     searchParams.get('open')
   );
@@ -221,13 +235,28 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
 
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
 
-  const openExperiment = (slug: string) => {
+  // The open piece lives in the URL (?open=<slug>) so it can be linked to and
+  // browser Back closes it. Opening from the grid pushes a history entry;
+  // switching between open pieces replaces it.
+  const openExperiment = (slug: string, mode: 'push' | 'replace' = 'push') => {
     setSelectedSlug(slug);
+    if (mode === 'push') {
+      openedFromGridRef.current = true;
+      router.push(playgroundHref(slug), { scroll: false });
+    } else {
+      router.replace(playgroundHref(slug), { scroll: false });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const closeExperiment = () => {
     setSelectedSlug(null);
+    if (openedFromGridRef.current) {
+      openedFromGridRef.current = false;
+      router.back();
+    } else {
+      router.replace('/playground', { scroll: false });
+    }
   };
 
   // Escape key closes selected piece back to grid; Arrow keys cycle pieces
@@ -243,7 +272,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
         e.preventDefault();
         const idx = items.findIndex((i) => i.slug === selectedSlug);
         if (idx !== -1) {
-          setSelectedSlug(items[(idx + 1) % items.length].slug);
+          openExperiment(items[(idx + 1) % items.length].slug, 'replace');
         }
       } else if (
         (e.key === 'ArrowLeft' || e.key === 'ArrowUp') &&
@@ -252,8 +281,9 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
         e.preventDefault();
         const idx = items.findIndex((i) => i.slug === selectedSlug);
         if (idx !== -1) {
-          setSelectedSlug(
-            items[(idx - 1 + items.length) % items.length].slug
+          openExperiment(
+            items[(idx - 1 + items.length) % items.length].slug,
+            'replace'
           );
         }
       }
@@ -399,10 +429,23 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                 cardRefs.current[idx] = el;
               }}
               onMouseEnter={() => setHoveredSlug(item.slug)}
-              onClick={() => openExperiment(item.slug)}
               className="Playground_cardArticle"
-              style={{ cursor: 'pointer', willChange: 'transform' }}
+              style={{ willChange: 'transform' }}
             >
+              {/* Whole-card link, layered over the media so the live
+                  iframe preview isn't nested inside an <a>. */}
+              <Link
+                href={playgroundHref(item.slug)}
+                scroll={false}
+                className="Playground_cardLink"
+                aria-label={`${item.displayNumber}. ${item.title}`}
+                onFocus={() => setHoveredSlug(item.slug)}
+                onClick={(e) => {
+                  if (!isPlainClick(e)) return;
+                  e.preventDefault();
+                  openExperiment(item.slug);
+                }}
+              />
               <div className="MediaGrid_mediaContent">
                 {isVideoSrc(item.thumbnail) ? (
                   <video
@@ -412,6 +455,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                     loop
                     playsInline
                     preload="metadata"
+                    poster={item.poster || undefined}
                   />
                 ) : isHtmlSrc(item.thumbnail) ? (
                   <iframe
@@ -438,7 +482,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                   />
                 )}
               </div>
-              <div className="PlaygroundMobile_cardMeta">
+              <div className="PlaygroundMobile_cardMeta" aria-hidden="true">
                 <BodyCopyMedium as="span">
                   {item.displayNumber}. {item.title}
                 </BodyCopyMedium>
@@ -519,12 +563,18 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                 <div className="Playground_switcherLabel">More in Playground</div>
                 <div className="Playground_switcherGrid">
                   {otherItems.map((other) => (
-                    <button
+                    <Link
                       key={other.slug}
-                      type="button"
-                      onClick={() => openExperiment(other.slug)}
+                      href={playgroundHref(other.slug)}
+                      replace
+                      scroll={false}
                       className="Playground_switcherCard"
                       aria-label={other.title}
+                      onClick={(e) => {
+                        if (!isPlainClick(e)) return;
+                        e.preventDefault();
+                        openExperiment(other.slug, 'replace');
+                      }}
                     >
                       <div className="Playground_switcherThumb">
                         {isVideoSrc(other.thumbnail) ? (
@@ -535,13 +585,16 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                             loop
                             playsInline
                             preload="metadata"
+                            poster={other.poster || undefined}
                           />
                         ) : isHtmlSrc(other.thumbnail) ? (
-                          <img
-                            src="/playground/elephant-walkcycle/thumb.svg"
-                            alt={other.title}
-                            loading="lazy"
-                          />
+                          other.poster ? (
+                            <img
+                              src={other.poster}
+                              alt=""
+                              loading="lazy"
+                            />
+                          ) : null
                         ) : (
                           <img
                             src={other.thumbnail}
@@ -558,7 +611,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                           {other.title}
                         </span>
                       </div>
-                    </button>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -569,12 +622,17 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
           {nextItem && (
             <footer className="Project_footer Project_show Playground_footerInFlow">
               <div className="Project_footerLinkWrapper">
-                <button
-                  type="button"
-                  onClick={() => openExperiment(nextItem.slug)}
+                <Link
+                  href={playgroundHref(nextItem.slug)}
+                  replace
+                  scroll={false}
                   className="Project_nextLink"
-                  style={{ cursor: 'pointer' }}
                   aria-label={`Next: ${nextItem.title}`}
+                  onClick={(e) => {
+                    if (!isPlainClick(e)) return;
+                    e.preventDefault();
+                    openExperiment(nextItem.slug, 'replace');
+                  }}
                 />
                 <Title className="Project_nextLinkLabel">
                   <RevealMask show={true} delay={0.2}>

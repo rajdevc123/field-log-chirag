@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { siteConfig } from '@/content/site';
+import { Culture } from './Culture';
 import { easeOutExpo } from './easings';
 
 export interface AssociativeRelationship {
@@ -167,7 +168,7 @@ function PixelatableWord({
         computed.fontFamily || "'HelveticaNowDisplay-Bold', sans-serif";
       const fontWeight = computed.fontWeight || '400';
       const letterSpacing = computed.letterSpacing || '-0.04em';
-      const color = computed.color || '#066bbd';
+      const color = computed.color || '#b24a2c';
 
       // Quantized discrete resolution steps during enter/leave so it steps like a digital instrument
       const easedP = 1 - Math.pow(1 - p, 2.2);
@@ -241,10 +242,10 @@ function PixelatableWord({
       // with zero soft anti-aliased fringes
       const imgData = bCtx.getImageData(0, 0, lowW, lowH);
       const data = imgData.data;
-      // Parse RGB from computed color (fallback to #066bbd = 6, 107, 189)
-      let rCol = 6;
-      let gCol = 107;
-      let bCol = 189;
+      // Parse RGB from computed color (fallback to #b24a2c = 178, 74, 44)
+      let rCol = 178;
+      let gCol = 74;
+      let bCol = 44;
       const rgbMatch = color.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
       if (rgbMatch) {
         rCol = parseInt(rgbMatch[1], 10);
@@ -453,13 +454,17 @@ export function AssociativeHero({
       if (!ctx) return;
 
       const testPx = 100;
-      ctx.font = `400 ${testPx}px 'HelveticaNowDisplay-Bold', sans-serif`;
+      const stageStyle = getComputedStyle(stageRef.current);
+      ctx.font = `${stageStyle.fontWeight} ${testPx}px ${stageStyle.fontFamily}`;
       if ('letterSpacing' in ctx) {
         (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
           '-0.04em';
       }
 
-      const allWords = Array.from(new Set(['BETWEEN', 'AND', ...words]));
+      // Line 3 carries the ampersand inline on phones, so size "& WORD" together.
+      const allWords = Array.from(
+        new Set(['BETWEEN', ...words, ...words.map((w) => `& ${w}`)])
+      );
       const nextSizes: Record<string, string> = {};
 
       for (const w of allWords) {
@@ -625,6 +630,12 @@ export function AssociativeHero({
       role="region"
       aria-label="Associative Typography: Interactive Concept Chain"
     >
+      <Culture
+        obstacles=".AssocHero_fixedWord, .AssocHero_wordCarrier, .Nav_navLinks"
+        leftReach={0.32}
+        fadeBottom={0.3}
+      />
+
       {/* Screen-reader live summary of the current relationship */}
       <div className="AssocHero_srOnly" aria-live="polite" aria-atomic="true">
         {`Between ${slot1.text} and ${slot2.text} (${relIndex + 1} of ${sequence.length})`}
@@ -722,35 +733,26 @@ export function AssociativeHero({
           </motion.div>
         </div>
 
-        {/* Line 3: Fixed structural word AND */}
-        <div
-          className="AssocHero_line AssocHero_lineAnd"
-          style={
-            mobileWordSizes['AND']
-              ? { fontSize: mobileWordSizes['AND'] }
-              : undefined
-          }
-        >
-          <span className="AssocHero_fixedWord AssocHero_andToken">AND</span>
-        </div>
-
-        {/* Line 4: Dynamic Word 2 */}
+        {/* Line 3: ampersand (hanging in the left margin on desktop) + Dynamic Word 2 */}
         <div
           className="AssocHero_line AssocHero_lineWord2"
           style={
-            mobileWordSizes[slot2.text]
-              ? { fontSize: mobileWordSizes[slot2.text] }
+            mobileWordSizes[`& ${slot2.text}`]
+              ? { fontSize: mobileWordSizes[`& ${slot2.text}`] }
               : undefined
           }
         >
+          <span className="AssocHero_fixedWord AssocHero_amp" aria-hidden="true">
+            &amp;
+          </span>
           <div className="AssocHero_slot2Container">
             {exitingWord && exitingWord.fromSlot === 2 && (
               <motion.div
                 key={`exit-${exitingWord.uid}`}
                 className="AssocHero_wordExitOverlay"
                 style={
-                  mobileWordSizes[exitingWord.text]
-                    ? { fontSize: mobileWordSizes[exitingWord.text] }
+                  mobileWordSizes[`& ${exitingWord.text}`]
+                    ? { fontSize: mobileWordSizes[`& ${exitingWord.text}`] }
                     : undefined
                 }
                 initial={{ opacity: 1, y: '0%', x: '0%' }}

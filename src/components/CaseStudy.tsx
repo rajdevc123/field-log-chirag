@@ -73,8 +73,9 @@ function ListSection({
               <a
                 className="List_link"
                 href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(item.url.startsWith('mailto:')
+                  ? {}
+                  : { target: '_blank', rel: 'noopener noreferrer' })}
               >
                 <BodyCopyMedium>
                   <RevealMask
@@ -91,6 +92,39 @@ function ListSection({
         ))}
       </ul>
     </div>
+  );
+}
+
+const contactEmail = siteConfig.links.find((l) =>
+  l.href.startsWith('mailto:')
+);
+
+/** End-of-page block for long-form (banner) case studies: contact + next. */
+function CaseStudyEnd({ project }: { project: ProjectEntry }) {
+  return (
+    <footer className="CaseEnd_end">
+      {contactEmail && (
+        <div className="CaseEnd_contact">
+          <p className="CaseEnd_label">Contact</p>
+          <p className="CaseEnd_text">
+            Want to talk about this project?{' '}
+            <a href={contactEmail.href} className="CaseEnd_email">
+              {contactEmail.label}
+            </a>
+          </p>
+        </div>
+      )}
+      <Link
+        href={`/work/${project.nextSlug}`}
+        scroll={false}
+        className="CaseEnd_next"
+      >
+        <span className="CaseEnd_label">Next project</span>
+        <span className="Text_title CaseEnd_nextTitle">
+          Next: {project.nextTitle}
+        </span>
+      </Link>
+    </footer>
   );
 }
 
@@ -175,8 +209,15 @@ function BannerOnly({
 
   return (
     <div id="project" className="Project_project">
+      <h1 className="sr-only">
+        {(project.titleParts || [project.title]).join(' — ')}
+      </h1>
       <div className="Banner_hero">
-        <img className="Banner_image" src={project.banner} alt={project.title} />
+        <img
+          className="Banner_image"
+          src={project.banner}
+          alt={project.bannerAlt || project.title}
+        />
 
         {overview.length > 0 && (
           <motion.dl
@@ -203,6 +244,8 @@ function BannerOnly({
       </div>
 
       {mdxContent}
+
+      <CaseStudyEnd project={project} />
     </div>
   );
 }
@@ -449,6 +492,15 @@ export function CaseStudy({
             className="Project_link"
           />
         )}
+
+        {contactEmail && (
+          <ListSection
+            title="Contact"
+            items={[{ label: contactEmail.label, url: contactEmail.href }]}
+            delay={0.6}
+            className="Project_contact"
+          />
+        )}
       </div>
 
       {/* Mobile/Tablet MediaGrid (< 900px) — only mounted on mobile to avoid duplicate video range locks */}
@@ -546,11 +598,16 @@ export function CaseStudy({
             scroll={false}
             aria-label={`Next Project: ${project.nextTitle}`}
           />
-          <Title className="Project_nextLinkLabel">
+          <Title as="p" className="Project_nextLinkLabel">
             <RevealMask show={showNextCta} delay={0.1}>
               Next Project
             </RevealMask>
           </Title>
+          <BodyCopyMedium className="Project_nextLinkTitle">
+            <RevealMask show={showNextCta} delay={0.16}>
+              Next: {project.nextTitle}
+            </RevealMask>
+          </BodyCopyMedium>
         </div>
       </footer>
     </div>

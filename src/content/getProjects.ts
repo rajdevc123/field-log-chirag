@@ -19,6 +19,8 @@ export interface ProjectFrontmatter {
   thumbnail: string;
   heroMedia?: string;
   banner?: string;
+  /** Alt text for the banner, including any words set into the image. */
+  bannerAlt?: string;
   overview?: { label: string; value: string }[];
   media?: string[];
   colors?: string[];
@@ -72,6 +74,7 @@ export function getAllProjects(): ProjectEntry[] {
       thumbnail: data.thumbnail ?? `/projects/${slug}/thumb.svg`,
       heroMedia: data.heroMedia,
       banner: data.banner,
+      bannerAlt: data.bannerAlt,
       overview: Array.isArray(data.overview) ? data.overview : undefined,
       media: Array.isArray(data.media)
         ? data.media

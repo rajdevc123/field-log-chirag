@@ -10,6 +10,8 @@ export interface PlaygroundItem {
   note: string;
   embed: string;
   thumbnail: string;
+  /** Still image for videos and interactive embeds (poster / small thumbs). */
+  poster: string;
   order: number;
   displayNumber: string;
   content: string;
@@ -40,6 +42,7 @@ export function getAllPlaygroundItems(): PlaygroundItem[] {
       note: data.note ?? '',
       embed: data.embed ?? '',
       thumbnail: data.thumbnail ?? `/playground/${slug}/thumb.svg`,
+      poster: data.poster ?? '',
       order: typeof data.order === 'number' ? data.order : index + 1,
       displayNumber: '01',
       content: content.trim(),

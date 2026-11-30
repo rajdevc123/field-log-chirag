@@ -13,8 +13,23 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.metadata.url),
   title: siteConfig.metadata.title,
   description: siteConfig.metadata.description,
+  authors: [{ name: siteConfig.identity.name }],
+  openGraph: {
+    type: 'website',
+    siteName: siteConfig.identity.name,
+    title: siteConfig.metadata.title,
+    description: siteConfig.metadata.description,
+    url: '/',
+    locale: 'en_IN',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: siteConfig.metadata.title,
+    description: siteConfig.metadata.description,
+  },
 };
 
 export const viewport: Viewport = {

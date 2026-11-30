@@ -14,7 +14,7 @@ const EXPERIENCE = [
   },
   {
     org: 'Future East Film',
-    meta: 'Creative Producer · 2021–2022',
+    meta: 'Creative Producer · 2020–2022',
     description:
       'Produced 20+ digital campaigns for brands including OnePlus, Reckitt, SBI, Marico and Meta. Worked across pitches, storyboards and production, coordinating creative teams and collaborators from concept through final delivery.',
   },
@@ -173,8 +173,8 @@ export default function AboutPage() {
                   </li>
                   <li className="AboutField_resumeItem">
                     <a
-                      href="/resume.pdf"
-                      download="Chirag_Rajdeo_Resume.pdf"
+                      href="/Chirag_Rajdeo_Resume_2026.pdf"
+                      download="Chirag_Rajdeo_Resume_2026.pdf"
                       className="AboutField_link AboutField_resumeLink"
                     >
                       Download Resume (PDF) ↗
