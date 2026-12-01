@@ -11,6 +11,12 @@ export interface ProjectFrontmatter {
   context: WorkContextId;
   year: number | string;
   role: string;
+  /** Short tag shown over the project image on the Projects index. */
+  tag?: string;
+  /** Leave the project out of the site (index, case study page, sitemap). */
+  hidden?: boolean;
+  /** Show a "coming soon" page instead of the case study. */
+  comingSoon?: boolean;
   collaborators?: string[];
   /** Hide the Context & Scope block on the case study. */
   hideContext?: boolean;
@@ -67,6 +73,9 @@ export function getAllProjects(): ProjectEntry[] {
       context: (data.context ?? 'dr-reddys') as WorkContextId,
       year: data.year ?? 2025,
       role: data.role ?? 'Designer / Developer',
+      tag: typeof data.tag === 'string' ? data.tag : undefined,
+      hidden: Boolean(data.hidden),
+      comingSoon: Boolean(data.comingSoon),
       collaborators: Array.isArray(data.collaborators) ? data.collaborators : [],
       hideContext: Boolean(data.hideContext),
       tools: Array.isArray(data.tools) ? data.tools : [],
@@ -91,7 +100,9 @@ export function getAllProjects(): ProjectEntry[] {
   });
 
   // Sort descending by order (newest / highest number at the visual top)
-  const sorted = rawProjects.sort((a, b) => b.order - a.order);
+  const sorted = rawProjects
+    .filter((p) => !p.hidden)
+    .sort((a, b) => b.order - a.order);
 
   return sorted.map((project, idx) => {
     const nextIdx = (idx + 1) % sorted.length;

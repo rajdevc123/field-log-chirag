@@ -427,6 +427,9 @@ export function WorkIndex({ groups, allProjects }: WorkIndexProps) {
                                     loading="lazy"
                                   />
                                 )}
+                                {project.tag && (
+                                  <span className="WorkTag_tag">{project.tag}</span>
+                                )}
                               </span>
                             </span>
                           )}
@@ -508,6 +511,9 @@ export function WorkIndex({ groups, allProjects }: WorkIndexProps) {
                         ) : null
                       ) : (
                         <img src={mediaSrc} alt={project.title} loading="lazy" />
+                      )}
+                      {project.tag && (
+                        <span className="WorkTag_tag">{project.tag}</span>
                       )}
                     </div>
                   </Link>

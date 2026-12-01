@@ -128,6 +128,62 @@ function CaseStudyEnd({ project }: { project: ProjectEntry }) {
   );
 }
 
+/** Placeholder page for a project whose case study isn't written yet. */
+function ComingSoon({ project }: { project: ProjectEntry }) {
+  const backdrop = project.heroMedia || project.thumbnail;
+
+  return (
+    <div id="project" className="Soon_page">
+      {isVideoSrc(backdrop) ? (
+        <video
+          className="Soon_backdrop"
+          style={{ backgroundColor: project.colors?.[0] || 'var(--color-aux)' }}
+          src={backdrop}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+        />
+      ) : (
+        <img
+          className="Soon_backdrop"
+          style={{ backgroundColor: project.colors?.[0] || 'var(--color-aux)' }}
+          src={backdrop}
+          alt=""
+          aria-hidden="true"
+        />
+      )}
+
+      <motion.section
+        className="Soon_card"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9, delay: 0.35, ease: [0.19, 1, 0.22, 1] }}
+      >
+        {project.tag && <p className="Soon_tag">{project.tag}</p>}
+        <h1 className="Soon_title">{project.title}</h1>
+        <p className="Soon_status">Case study coming soon</p>
+        {contactEmail && (
+          <p className="Soon_text">
+            I&rsquo;m still writing this one up. Want to hear about it now?{' '}
+            <a href={contactEmail.href} className="Soon_email">
+              {contactEmail.label}
+            </a>
+          </p>
+        )}
+        <Link
+          href={`/work/${project.nextSlug}`}
+          scroll={false}
+          className="Soon_next"
+        >
+          Next: {project.nextTitle} <span aria-hidden="true">&rarr;</span>
+        </Link>
+      </motion.section>
+    </div>
+  );
+}
+
 function MobileMediaStack({
   media,
   colors = [],
@@ -292,7 +348,7 @@ export function CaseStudy({
   useEffect(() => {
     // Banner pages scroll the window natively and have no media track; without
     // this, every scroll up reads as "at top" and bounces back to /work.
-    if (project.banner) return;
+    if (project.banner || project.comingSoon) return;
 
     targetYRef.current = 0;
     currentYRef.current = 0;
@@ -405,7 +461,7 @@ export function CaseStudy({
       window.removeEventListener('resize', measure);
       window.removeEventListener('wheel', onWheel);
     };
-  }, [project.slug, project.banner, router]);
+  }, [project.slug, project.banner, project.comingSoon, router]);
 
   const contextMeta = siteConfig.contexts.find((c) => c.id === project.context);
   const contextLine = contextMeta
@@ -433,6 +489,10 @@ export function CaseStudy({
     project.media && project.media.length > 0
       ? project.media
       : [project.thumbnail];
+
+  if (project.comingSoon) {
+    return <ComingSoon project={project} />;
+  }
 
   if (project.banner) {
     return <BannerOnly project={project} mdxContent={mdxContent} />;

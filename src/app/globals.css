@@ -1180,6 +1180,30 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   }
 }
 
+/* Discipline tag set over each project image on /work */
+.WorkTag_tag,
+.ProjectsList_projectItem .WorkTag_tag {
+  position: absolute;
+  bottom: max(0.625rem, 0.8vw);
+  left: max(0.625rem, 0.8vw);
+  z-index: 3;
+  display: inline-block;
+  padding: 0.5em 0.75em 0.45em;
+  /* Frosted glass: the image shows through, blurred, behind the label. */
+  background-color: rgba(241, 239, 235, 0.42);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 1px 12px rgba(37, 37, 38, 0.08);
+  color: var(--color-default);
+  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
+  font-size: max(0.75rem, 0.8101851852vw);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* Right-side Preview Stack on /work & /work/[slug] (Desktop >= 900px) */
 .WorkPreview_stage {
   display: none;
@@ -4169,5 +4193,109 @@ body.Banner_page .Layout_contactWrapper {
 @media (max-width: 360px) {
   .Contact_year > :not(.Contact_email) {
     display: none;
+  }
+}
+
+/* Coming soon page for unfinished case studies (/work/[slug] with comingSoon) */
+.Soon_page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.Soon_backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 32%;
+  z-index: 0;
+}
+
+.Soon_card {
+  position: fixed;
+  left: var(--indent);
+  right: var(--indent);
+  /* Clear the fixed contact bar that sits at the bottom on phones. */
+  bottom: calc(var(--indent) + 2.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  padding: 1.25rem;
+  /* Same frosted glass as the tags on /work, larger. */
+  background-color: rgba(241, 239, 235, 0.4);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 40px rgba(37, 37, 38, 0.08);
+  color: var(--color-default);
+}
+
+@media (min-width: 900px) {
+  .Soon_backdrop {
+    object-position: 50% 50%;
+  }
+
+  .Soon_card {
+    bottom: var(--indent);
+    right: auto;
+    width: calc(var(--col) * 4 + var(--indent) * 3);
+    padding: calc(var(--indent) * 1.5);
+  }
+}
+
+.Soon_tag {
+  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
+  font-size: max(0.75rem, 0.8101851852vw);
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.Soon_title {
+  margin-top: 0.6em;
+  font-family: 'HelveticaNowDisplay-Medium', sans-serif;
+  font-weight: 400;
+  font-size: max(2rem, 3.4722222222vw);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.Soon_status {
+  margin-top: 0.5em;
+  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
+  font-size: max(1.125rem, 1.2731481481vw);
+  line-height: 1.2;
+  color: var(--color-accent);
+}
+
+.Soon_text {
+  margin-top: 1.1em;
+  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
+  font-size: max(0.875rem, 0.8101851852vw);
+  line-height: 1.35;
+  opacity: 0.75;
+}
+
+.Soon_email {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.Soon_next {
+  display: inline-block;
+  margin-top: 1.4em;
+  padding-top: 0.9em;
+  border-top: 1px solid rgba(37, 37, 38, 0.15);
+  width: 100%;
+  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
+  font-size: max(0.875rem, 0.8101851852vw);
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+@media (any-hover: hover) {
+  .Soon_next:hover,
+  .Soon_email:hover {
+    color: var(--color-accent);
   }
 }
