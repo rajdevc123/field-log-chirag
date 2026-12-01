@@ -185,8 +185,9 @@ function BackgroundCanvas() {
       }
     }
 
-    // 2. Oscilloscope cursor — the cursor's recent path drawn as a signal trace.
-    // Still cursor = flat line that fades out; faster movement = larger, denser wave.
+    // 2. Cursor trail, after Stefan's: a thin line that tapers to nothing as
+    // it follows the pointer, in the accent colour. Each point eases toward
+    // the one ahead of it, so the tail lags and shortens when the cursor rests.
     const tCanvas = trailCanvasRef.current;
     let trailRaf = 0;
     let cleanupTrail = () => {};
@@ -198,118 +199,56 @@ function BackgroundCanvas() {
           .getPropertyValue('--color-accent')
           .trim() || '#b24a2c';
 
-      const MAX_POINTS = 40; // samples kept along the trace
-      const MAX_AGE = 420; // ms a sample lives before falling off the tail
-      const MAX_AMP = 11; // px, peak wave height at full speed
-      const WAVELENGTH = 22; // px of path per wave cycle
+      const POINTS = 10; // same length as Stefan's trail
+      const MAX_WIDTH = 2.4; // px at the head; tapers linearly to 0 at the tail
+      const FOLLOW = 0.24; // how quickly each point catches the one ahead (lower = longer tail)
 
       let width = 0;
       let height = 0;
-      let dpr = 1;
       const resizeTrail = () => {
         width = window.innerWidth;
         height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         tCanvas.width = Math.round(width * dpr);
         tCanvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
       resizeTrail();
 
-      const samples: { x: number; y: number; t: number }[] = [];
-      const mouse = { x: -1, y: -1 };
-      let energy = 0; // smoothed cursor speed, 0..1
-      let phase = 0;
-      let last = performance.now();
-      let lastMove = 0;
+      const pts = Array.from({ length: POINTS }, () => ({ x: 0, y: 0 }));
+      const mouse = { x: 0, y: 0 };
+      let primed = false;
       let running = false;
+      let last = performance.now();
 
       const draw = (now: number) => {
         const dt = Math.min(now - last, 50);
         last = now;
+        const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67);
 
-        samples.push({ x: mouse.x, y: mouse.y, t: now });
-        while (samples.length > MAX_POINTS || (samples.length && now - samples[0].t > MAX_AGE)) {
-          samples.shift();
+        pts[0].x = mouse.x;
+        pts[0].y = mouse.y;
+        let spread = 0;
+        for (let i = 1; i < POINTS; i++) {
+          pts[i].x += (pts[i - 1].x - pts[i].x) * k;
+          pts[i].y += (pts[i - 1].y - pts[i].y) * k;
+          spread += Math.abs(pts[i].x - pts[i - 1].x) + Math.abs(pts[i].y - pts[i - 1].y);
         }
-
-        // Speed from the newest few samples drives the wave amplitude.
-        let travel = 0;
-        const n = samples.length;
-        for (let i = Math.max(1, n - 4); i < n; i++) {
-          travel += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
-        }
-        const speed = Math.min(1, travel / Math.max(dt, 1) / 2.2);
-        energy += (speed - energy) * Math.min(1, dt / 90);
-        phase += dt * (0.006 + energy * 0.018);
 
         ctx.clearRect(0, 0, width, height);
-
-        if (n > 1) {
-          // Walk the path from the cursor back along the tail, resampled every
-          // STEP px, offsetting each point along its normal by a sine measured
-          // in path distance so the wave stays even at any cursor speed.
-          const STEP = 3;
-          const pts: { x: number; y: number; a: number }[] = [];
-          let dist = 0;
-          let nx = 0;
-          let ny = 0;
-          const emit = (x: number, y: number, t: number) => {
-            const life = Math.max(0, 1 - (now - t) / MAX_AGE); // 1 at the head, 0 at the tail
-            const head = Math.min(1, dist / 18); // pin the wave to zero at the cursor
-            const amp = MAX_AMP * energy * head * life;
-            const off = Math.sin((dist / WAVELENGTH) * Math.PI * 2 - phase) * amp;
-            pts.push({ x: x + nx * off, y: y + ny * off, a: life });
-          };
-          for (let i = n - 1; i > 0; i--) {
-            const q = samples[i];
-            const p = samples[i - 1];
-            const dx = p.x - q.x;
-            const dy = p.y - q.y;
-            const seg = Math.hypot(dx, dy);
-            if (seg < 0.01) continue;
-            // Ease the normal between segments so corners don't kink the wave.
-            const k = nx === 0 && ny === 0 ? 1 : 0.35;
-            nx += (-dy / seg - nx) * k;
-            ny += (dx / seg - ny) * k;
-            const nl = Math.hypot(nx, ny) || 1;
-            nx /= nl;
-            ny /= nl;
-            const steps = Math.ceil(seg / STEP);
-            for (let s = 0; s < steps; s++) {
-              const f = s / steps;
-              emit(q.x + dx * f, q.y + dy * f, q.t + (p.t - q.t) * f);
-              dist += seg / steps;
-            }
-          }
-          const tail = samples[0];
-          emit(tail.x, tail.y, tail.t);
-
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = accent;
-          // Phosphor glow, then the sharp trace on top.
-          for (const pass of [
-            { w: 4, alpha: 0.12 },
-            { w: 1.25, alpha: 0.9 },
-          ]) {
-            ctx.lineWidth = pass.w;
-            for (let i = 1; i < pts.length; i++) {
-              ctx.globalAlpha = pass.alpha * pts[i].a;
-              ctx.beginPath();
-              ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
-              ctx.lineTo(pts[i].x, pts[i].y);
-              ctx.stroke();
-            }
-          }
-          ctx.globalAlpha = 1;
+        ctx.strokeStyle = accent;
+        ctx.lineCap = 'round';
+        for (let i = 1; i < POINTS; i++) {
+          ctx.lineWidth = MAX_WIDTH * (1 - (i - 1) / (POINTS - 1));
+          ctx.beginPath();
+          ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+          ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
         }
 
-        // Stop once the trace has collapsed onto a resting cursor.
-        const settled = now - lastMove > MAX_AGE && energy < 0.01;
-        if (settled) {
+        // Sleep once the tail has caught up with a resting cursor.
+        if (spread < 0.5) {
           ctx.clearRect(0, 0, width, height);
-          samples.length = 0;
           running = false;
           return;
         }
@@ -319,7 +258,14 @@ function BackgroundCanvas() {
       const onMove = (e: MouseEvent) => {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
-        lastMove = performance.now();
+        if (!primed) {
+          // Start collapsed on the pointer, not sweeping in from a corner.
+          primed = true;
+          for (const p of pts) {
+            p.x = mouse.x;
+            p.y = mouse.y;
+          }
+        }
         if (!running) {
           running = true;
           last = performance.now();
