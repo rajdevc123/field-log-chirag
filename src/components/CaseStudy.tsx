@@ -117,11 +117,12 @@ function CaseStudyEnd({ project }: { project: ProjectEntry }) {
         href={`/work/${project.nextSlug}`}
         scroll={false}
         className="CaseEnd_next"
+        aria-label={`Next Project: ${project.nextTitle}`}
       >
-        <span className="CaseEnd_label">Next project</span>
-        <span className="Text_title CaseEnd_nextTitle">
-          Next: {project.nextTitle}
-        </span>
+        <span className="Text_title CaseEnd_nextTitle">Next Project</span>
+        <BodyCopyMedium as="span" className="CaseEnd_nextName">
+          {project.nextTitle}
+        </BodyCopyMedium>
       </Link>
     </footer>
   );
@@ -175,8 +176,12 @@ function ComingSoon({ project }: { project: ProjectEntry }) {
           href={`/work/${project.nextSlug}`}
           scroll={false}
           className="Soon_next"
+          aria-label={`Next Project: ${project.nextTitle}`}
         >
-          Next: {project.nextTitle} <span aria-hidden="true">&rarr;</span>
+          <span className="Soon_nextLabel">Next Project</span>
+          <span className="Soon_nextName">
+            {project.nextTitle} <span aria-hidden="true">&rarr;</span>
+          </span>
         </Link>
       </motion.section>
     </div>
@@ -663,7 +668,7 @@ export function CaseStudy({
           </Title>
           <BodyCopyMedium className="Project_nextLinkTitle">
             <RevealMask show={showNextCta} delay={0.16}>
-              Next: {project.nextTitle}
+              {project.nextTitle}
             </RevealMask>
           </BodyCopyMedium>
         </div>
