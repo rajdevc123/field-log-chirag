@@ -8,7 +8,7 @@ import { BodyCopyLarge, HeroTitle, Subtitle } from './Text';
 import { RevealMask } from './RevealMask';
 import { Sep, SlicedText } from './MarqueeHeading';
 import { SiteFooter } from './SiteFooter';
-import { Culture } from './Culture';
+import { ResiduePad } from './ResiduePad';
 
 // Every word is cut into the same number of slices, which slide into place once.
 const TITLE_SLICES = 4;
@@ -78,6 +78,8 @@ export function HomeHero() {
 
     const onTouchEnd = (e: TouchEvent) => {
       if (Date.now() - mountTimeRef.current < 450) return;
+      // The Residue pad is in drawing mode: a stroke is not a swipe.
+      if (document.documentElement.dataset.residueDrawing) return;
       if (e.changedTouches.length === 1) {
         const dy = touchStartY - e.changedTouches[0].clientY;
         const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
@@ -116,9 +118,9 @@ export function HomeHero() {
       />
 
       <section className="HomeHero_homeHero">
-        <Culture
-          obstacles=".HomeHero_title .HomeHero_word, .HomeHero_descriptionLabel, .HomeHero_pre, .Contact_navLinks, .Contact_year"
-          leftReach={0.42}
+        <ResiduePad
+          obstacles=".HomeHero_title .HomeHero_word, .HomeHero_descriptionLabel, .HomeHero_pre, .Residue_bar, .Contact_navLinks, .Contact_year, .Contact_email"
+          barSlotId="residue-bar-slot"
         />
 
         <HeroTitle className="HomeHero_title" aria-label={title.join(' ')}>
@@ -184,6 +186,8 @@ export function HomeHero() {
                 </span>
               ))}
             </Subtitle>
+
+            <div id="residue-bar-slot" className="HomeHero_residueSlot" />
           </div>
         </div>
 
