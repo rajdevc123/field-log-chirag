@@ -9,13 +9,14 @@ import { RevealMask } from './RevealMask';
 import { Sep, SlicedText } from './MarqueeHeading';
 import { Culture } from './Culture';
 import { BumpLine, useBumpLines } from './BumpLines';
+import { DomainTitle } from './DomainTitle';
 
 // Every word is cut into the same number of slices, which slide into place once.
 const TITLE_SLICES = 4;
 
 export function HomeHero() {
   const router = useRouter();
-  const { title, description } = siteConfig.home;
+  const { title, domains, description } = siteConfig.home;
   const navigatedRef = useRef(false);
   const accumWheelRef = useRef(0);
   const mountTimeRef = useRef(0);
@@ -118,7 +119,7 @@ export function HomeHero() {
 
       <section className="HomeHero_homeHero">
         <Culture
-          obstacles=".HomeHero_title .HomeHero_word, .HomeHero_descriptionLabel, .HomeHero_pre, .Contact_navLinks, .Contact_year"
+          obstacles=".HomeHero_title .HomeHero_titlePart .HomeHero_word, .HomeHero_descriptionLabel, .HomeHero_pre, .Contact_navLinks, .Contact_year"
           leftReach={0.42}
         />
 
@@ -141,21 +142,7 @@ export function HomeHero() {
 
           <Sep />
 
-          <span className="HomeHero_titlePart" aria-hidden="true">
-            {title[1].split(' ').map((word, idx) => (
-              <span key={idx} className="HomeHero_word" data-k="true">
-                <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                  <SlicedText
-                    text={word}
-                    from="0%"
-                    iterations={TITLE_SLICES}
-                    show={true}
-                    delay={0.16 + 0.08 * idx}
-                  />
-                </motion.span>
-              </span>
-            ))}
-          </span>
+          <DomainTitle domains={domains} slices={TITLE_SLICES} delay={0.16} />
         </HeroTitle>
 
 

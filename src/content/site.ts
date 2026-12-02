@@ -30,6 +30,17 @@ export const siteConfig = {
   home: {
     // Matches Stefan's HomeHero two-part SlicedText title separated by <Sep />
     title: ['Chirag Rajdeo', 'New Media Design'],
+    // The second half of the title scrambles through these, first one first.
+    domains: [
+      'new media design',
+      'interaction design',
+      'experience design',
+      'product design',
+      'physical computing',
+      'creative coding',
+      'motion design',
+      'video production',
+    ],
     // Line-by-line Reveal description matching Stefan's HomeHero_descriptionLabel
     description: [
       'Multidisciplinary designer',

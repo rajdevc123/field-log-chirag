@@ -820,6 +820,38 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   color: var(--color-accent);
 }
 
+/* Scrambling domain (DomainTitle.tsx): plain words once the intro is done,
+   sized down a touch for the longer phrases. */
+.HomeHero_title .DomainTitle_part {
+  transition: font-size 0.5s var(--ease-quad-out, ease-out);
+}
+
+/* While the domain changes, the type is shown as culture pixels on a
+   canvas laid over it (DomainTitle.tsx), and the live text is hidden. */
+.HomeHero_title .DomainTitle_part {
+  position: relative;
+}
+
+.DomainTitle_pixels {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.DomainTitle_part.is-pixel .DomainTitle_pixels {
+  display: block;
+}
+
+.DomainTitle_part.is-pixel .HomeHero_word {
+  visibility: hidden;
+}
+
+.HomeHero_title .DomainTitle_word {
+  display: block;
+  white-space: nowrap;
+}
+
 .HomeHero_title .HomeHero_word:not(:last-child) {
   margin-right: 0.35em;
 }
