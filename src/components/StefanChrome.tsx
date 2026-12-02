@@ -6,6 +6,7 @@ import { motion, useMotionValue } from 'framer-motion';
 import { easeOutExpo } from './easings';
 import { BodyCopyMedium, BodyCopySmall } from './Text';
 import { SiteFooter } from './SiteFooter';
+import { isHandoff } from './routeHandoff';
 
 const FX_ITEMS = Array.from({ length: 18 }, (_, i) => i);
 const FX_SQUARES = [0, 1, 2];
@@ -334,12 +335,20 @@ function CrosshairLines({ show }: { show: boolean }) {
   );
 }
 
-function RouteTransitionFx({ triggerKey }: { triggerKey: string }) {
+function RouteTransitionFx({
+  triggerKey,
+  skip = false,
+}: {
+  triggerKey: string;
+  skip?: boolean;
+}) {
   const [active, setActive] = useState(false);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     setActive(false);
+    // The outgoing page already played its own exit (see routeHandoff.ts).
+    if (skip) return;
     const rafStart = requestAnimationFrame(() => {
       setActive(true);
     });
@@ -387,6 +396,7 @@ function RouteTransitionFx({ triggerKey }: { triggerKey: string }) {
       timers.forEach(clearTimeout);
       clearTimeout(stopTimer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [triggerKey]);
 
   return (
@@ -417,6 +427,8 @@ export function StefanChrome({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
   const isFirstMountRef = useRef(true);
+  // Arriving from a page that already played its own exit: show at once.
+  const handoff = isHandoff(pathname);
 
   useEffect(() => {
     document.documentElement.classList.add('loaded');
@@ -473,8 +485,8 @@ export function StefanChrome({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{
-            duration: 0.5,
-            delay: isFirstMountRef.current ? 0.05 : 0.44,
+            duration: handoff ? 0.3 : 0.5,
+            delay: isFirstMountRef.current || handoff ? 0.05 : 0.44,
             ease: easeOutExpo,
           }}
         >
@@ -489,7 +501,7 @@ export function StefanChrome({ children }: { children: React.ReactNode }) {
       </div>
 
       <BackgroundCanvas />
-      <RouteTransitionFx triggerKey={pathname} />
+      <RouteTransitionFx triggerKey={pathname} skip={handoff} />
 
       {showGuide && (
         <div className="Guide_guide" aria-hidden="true">
