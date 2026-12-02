@@ -8,6 +8,7 @@ import { BodyCopyLarge, HeroTitle, Subtitle } from './Text';
 import { RevealMask } from './RevealMask';
 import { Sep, SlicedText } from './MarqueeHeading';
 import { Culture } from './Culture';
+import { BumpLine, useBumpLines } from './BumpLines';
 
 // Every word is cut into the same number of slices, which slide into place once.
 const TITLE_SLICES = 4;
@@ -18,6 +19,7 @@ export function HomeHero() {
   const navigatedRef = useRef(false);
   const accumWheelRef = useRef(0);
   const mountTimeRef = useRef(0);
+  const { register: registerLine } = useBumpLines();
 
   // Smooth, deliberate scroll transition from Home to Projects (/work)
   useEffect(() => {
@@ -169,9 +171,10 @@ export function HomeHero() {
 
             <Subtitle className="HomeHero_descriptionLabel">
               {description.map((line, idx) => (
-                <span
+                <BumpLine
                   key={idx}
-                  className={idx > 0 ? 'HomeHero_neg' : ''}
+                  register={registerLine}
+                  className={`HomeHero_line${idx > 0 ? ' HomeHero_neg' : ''}`}
                 >
                   <RevealMask
                     show={true}
@@ -180,7 +183,7 @@ export function HomeHero() {
                   >
                     {line}
                   </RevealMask>
-                </span>
+                </BumpLine>
               ))}
             </Subtitle>
           </div>
