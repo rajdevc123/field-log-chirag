@@ -18,12 +18,6 @@ const EXPERIENCE = [
     description:
       'Produced 20+ digital campaigns for brands including OnePlus, Reckitt, SBI, Marico and Meta. Worked across pitches, storyboards and production, coordinating creative teams and collaborators from concept through final delivery.',
   },
-  {
-    org: 'Sunset Cinema Club',
-    meta: 'Graphic Designer · 2020–2021',
-    description:
-      'Designed 50+ visual assets across print, web, social and mobile for experiential cinema events.',
-  },
 ];
 
 const SKILLS = [

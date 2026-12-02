@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Mail } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { siteConfig } from '@/content/site';
 import { BodyCopyMedium } from './Text';
@@ -16,8 +16,9 @@ const NAV_ITEMS = [
 ];
 
 // The one site nav: a bottom bar on every page and at every width. Links on
-// the left, email and year on the right. It lives in StefanChrome, outside
-// the per-route <main>, so it never swaps out between pages.
+// the left, the year on the right (email lives in About > Contact). It lives
+// in StefanChrome, outside the per-route <main>, so it never swaps out
+// between pages.
 export function SiteFooter({
   show = true,
   delay = 0.65,
@@ -26,7 +27,6 @@ export function SiteFooter({
   delay?: number;
 }) {
   const pathname = usePathname();
-  const email = siteConfig.links.find((l) => l.href.startsWith('mailto:'));
 
   return (
     <div className="Contact_contact">
@@ -65,20 +65,8 @@ export function SiteFooter({
       </nav>
 
       <div className="Contact_year">
-        {email && (
-          <BodyCopyMedium as="span" className="Contact_email">
-            <RevealMask show={show} delay={delay + 0.2}>
-              <a href={email.href} aria-label={`Email ${email.label}`}>
-                <span className="Contact_emailFull">{email.label}</span>
-                <span className="Contact_emailShort" aria-hidden="true">
-                  <Mail size={15} strokeWidth={2} />
-                </span>
-              </a>
-            </RevealMask>
-          </BodyCopyMedium>
-        )}
         <BodyCopyMedium as="span">
-          <RevealMask show={show} delay={delay + 0.25}>
+          <RevealMask show={show} delay={delay + 0.2}>
             {siteConfig.year}
           </RevealMask>
         </BodyCopyMedium>

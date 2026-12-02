@@ -378,19 +378,10 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 
 /* Contact Footer & Sticky Bottom Bar */
 .Contact_contact {
-  position: relative;
-  width: calc(100vw - 2 * var(--indent));
-  pointer-events: none;
-}
-
-@media (max-width: 899px) {
-  .Contact_contact {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    pointer-events: auto;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .Contact_contactList {
@@ -459,8 +450,7 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 
 /* Keyboard focus: an accent fill. An outline would be clipped by the
    overflow-hidden reveal mask around each link. */
-.Contact_navLinks a:focus-visible,
-.Contact_email a:focus-visible {
+.Contact_navLinks a:focus-visible {
   outline: none;
   background-color: var(--color-accent);
   color: var(--color-aux);
@@ -469,12 +459,10 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 /* Phones: grow each link's hit area to the height of the bar (about 40px)
    without changing how it looks. */
 @media (max-width: 899px) {
-  .Contact_navLinks a,
-  .Contact_email a {
+  .Contact_navLinks a {
     position: relative;
   }
-  .Contact_navLinks a::after,
-  .Contact_email a::after {
+  .Contact_navLinks a::after {
     content: '';
     position: absolute;
     inset: -12px -0.4em;
@@ -490,65 +478,10 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 }
 
 .Contact_year {
-  position: absolute;
-  right: 0;
-  bottom: -0.3em;
-}
-
-@media (max-width: 899px) {
-  .Contact_year {
-    position: static;
-    flex-shrink: 0;
-    opacity: 0.7;
-  }
-}
-
-@media (min-width: 900px) {
-  .Contact_year {
-    bottom: -0.2em;
-  }
-}
-
-.Contact_year {
   display: flex;
   align-items: baseline;
-  gap: 1.35em;
-}
-
-.Contact_email a {
-  display: inline-block;
-  color: inherit;
-  text-decoration: none;
-  padding: 0.04em 0.18em;
-  line-height: 1.12;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-@media (any-hover: hover) {
-  .Contact_email a:hover {
-    background-color: var(--color-default);
-    color: var(--color-aux);
-    text-decoration: line-through;
-  }
-}
-
-.Contact_emailShort {
-  display: none;
-}
-
-/* Phones: the bar already holds four links, so the address collapses to a
-   short "Email" link. */
-@media (max-width: 899px) {
-  .Contact_year {
-    gap: clamp(0.85rem, 3.8vw, 1.45rem);
-  }
-  .Contact_emailFull {
-    display: none;
-  }
-  .Contact_emailShort {
-    display: inline-flex;
-    vertical-align: -0.15em;
-  }
+  flex-shrink: 0;
+  opacity: 0.7;
 }
 
 /* Cursor Crosshair Lines */
@@ -634,20 +567,10 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   pointer-events: auto;
 }
 
+/* Desktop: the same strip as on phones, kept under page overlays. */
 @media (min-width: 900px) {
   .Layout_contactWrapper {
-    display: block;
-    position: fixed;
-    bottom: var(--indent);
-    left: var(--indent);
-    right: auto;
     z-index: 40;
-    background-color: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-top: 0;
-    padding: 0;
-    pointer-events: none;
   }
 }
 
@@ -4080,21 +4003,6 @@ body.Banner_page .TopBottomRects_rectBottom {
   outline-offset: 4px;
 }
 
-/* Desktop: the bar floats over pages, photos and the home culture canvas.
-   A soft patch of paper behind each group keeps it readable everywhere. */
-@media (min-width: 900px) {
-  .Contact_navLinks,
-  .Contact_year {
-    background-color: var(--color-aux);
-    padding: 0.35em 0.5em;
-    margin: -0.35em -0.5em;
-    box-shadow: 0 0 0.75rem 0.5rem var(--color-aux);
-  }
-  .Contact_year {
-    margin: 0 -0.5em -0.35em 0;
-  }
-}
-
 /* 404 */
 .NotFound_page {
   min-height: 70vh;
@@ -4125,18 +4033,16 @@ body.Banner_page .TopBottomRects_rectBottom {
   }
 }
 
-/* Very narrow phones (320px class): the four links + email can't also fit
-   the year, so the year steps aside. */
-@media (max-width: 360px) {
-  .Contact_year > :not(.Contact_email) {
+/* Very narrow phones (320px class): four links leave no room for the
+   year (sooner on project pages, where Projects carries a back arrow). */
+@media (max-width: 340px) {
+  .Contact_year {
     display: none;
   }
 }
 
-/* Project pages add a back arrow to Projects, so the year steps aside a
-   little sooner. */
-@media (max-width: 390px) {
-  .Contact_contact:has(.Nav_isParent) .Contact_year > :not(.Contact_email) {
+@media (max-width: 360px) {
+  .Contact_contact:has(.Nav_isParent) .Contact_year {
     display: none;
   }
 }
