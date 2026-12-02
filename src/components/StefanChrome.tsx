@@ -197,7 +197,7 @@ function BackgroundCanvas() {
           .getPropertyValue('--color-accent')
           .trim() || '#b24a2c';
 
-      const POINTS = 10; // same length as Stefan's trail
+      const POINTS = 5; // fewer anchors: straighter, shorter-stepped taper
       const MAX_WIDTH = 2.4; // px at the head; tapers linearly to 0 at the tail
       const FOLLOW = 0.24; // how quickly each point catches the one ahead (lower = longer tail)
 
