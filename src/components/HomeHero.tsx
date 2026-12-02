@@ -119,7 +119,7 @@ export function HomeHero() {
 
       <section className="HomeHero_homeHero">
         <Culture
-          obstacles=".HomeHero_title .HomeHero_titlePart .HomeHero_word, .HomeHero_descriptionLabel, .HomeHero_pre, .Contact_navLinks, .Contact_year"
+          obstacles=".HomeHero_title .HomeHero_titlePart .HomeHero_word, .HomeHero_descriptionLabel, .HomeHero_pre, .HomeHero_sayHi, .Contact_navLinks, .Contact_year"
           leftReach={0.42}
         />
 
@@ -173,6 +173,41 @@ export function HomeHero() {
                 </BumpLine>
               ))}
             </Subtitle>
+
+            {/* A short version of About > Contact. */}
+            <BodyCopyLarge as="div" className="HomeHero_sayHi">
+              <span className="HomeHero_sayHiLine">
+                <RevealMask show={true} delay={0.55}>
+                  <span className="HomeHero_sayHiLabel">Say hi</span>{' '}
+                  <a href="mailto:rajdevc123@gmail.com" className="HomeHero_sayHiLink">
+                    rajdevc123@gmail.com
+                  </a>
+                </RevealMask>
+              </span>
+              <span className="HomeHero_sayHiLine">
+                <RevealMask show={true} delay={0.6}>
+                  <a
+                    href="https://linkedin.com/in/chirag-rajdeo"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="HomeHero_sayHiLink"
+                  >
+                    LinkedIn
+                  </a>
+                </RevealMask>
+              </span>
+              <span className="HomeHero_sayHiLine">
+                <RevealMask show={true} delay={0.65}>
+                  <a
+                    href="/Chirag_Rajdeo_Resume_2026.pdf"
+                    download="Chirag_Rajdeo_Resume_2026.pdf"
+                    className="HomeHero_sayHiLink"
+                  >
+                    Resume (PDF)
+                  </a>
+                </RevealMask>
+              </span>
+            </BodyCopyLarge>
           </div>
         </div>
 

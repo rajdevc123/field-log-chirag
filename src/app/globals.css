@@ -915,6 +915,50 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   }
 }
 
+/* Say hi: a short contact block under the home description. */
+/* Shrinks to the email line, the widest, so LinkedIn and Resume sit flush
+   with its right edge. */
+.HomeHero_sayHi {
+  display: inline-block;
+  text-align: right;
+  margin-top: 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .HomeHero_sayHi {
+    margin-top: max(2.75rem, 3.5vw);
+  }
+}
+
+.HomeHero_sayHiLine {
+  display: block;
+  /* Room under each line so the reveal mask doesn't clip the underline. */
+  padding-bottom: 0.18em;
+}
+
+.HomeHero_sayHiLabel {
+  color: var(--color-accent);
+  margin-right: 0.35em;
+}
+
+.HomeHero_sayHiLink {
+  color: var(--color-default);
+  text-decoration: underline;
+  text-decoration-color: rgba(37, 37, 38, 0.3);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.HomeHero_sayHiLink:hover {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+.HomeHero_sayHiLink:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* Spacer & PageTitle */
 .Spacer_spacer {
   margin-top: calc(var(--indent) * 1.25);
