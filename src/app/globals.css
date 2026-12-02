@@ -4021,7 +4021,7 @@ body.Banner_page .Layout_contactWrapper {
   position: relative;
 }
 
-.HomeHero_homeHero > :not(.Culture_root):not(.Residue_root) {
+.HomeHero_homeHero > :not(.Culture_root) {
   position: relative;
   z-index: 1;
 }
@@ -4297,108 +4297,5 @@ body.Banner_page .Layout_contactWrapper {
   .Soon_next:hover,
   .Soon_email:hover {
     color: var(--color-accent);
-  }
-}
-
-/* Residue — visitors leave a mark on the home page for the next visitor */
-.Residue_root {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.Residue_root.Residue_canDraw {
-  pointer-events: auto;
-  cursor: crosshair;
-  touch-action: none;
-}
-
-.Residue_canvas {
-  display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-
-/* Let strokes pass through the hero text to the pad underneath. */
-.Home_home .HomeHero_title,
-.Home_home .HomeHero_content {
-  pointer-events: none;
-}
-
-.HomeHero_residueSlot {
-  margin-top: 1.5rem;
-}
-
-@media (min-width: 900px) {
-  .HomeHero_residueSlot {
-    padding-left: 0;
-    margin-top: 2.25rem;
-  }
-}
-
-.Residue_bar {
-  pointer-events: auto;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.875rem;
-  max-width: 100%;
-  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
-  font-size: max(0.875rem, 0.8101851852vw);
-  line-height: 1.12;
-  color: var(--color-default);
-}
-
-.Residue_message {
-  flex: 0 1 auto;
-}
-
-.Residue_ink {
-  display: block;
-  width: 5.5rem;
-  height: 2px;
-  background: rgba(37, 37, 38, 0.15);
-  overflow: hidden;
-}
-
-.Residue_ink > span {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  transform-origin: left center;
-  transition: transform 0.12s linear;
-}
-
-.Residue_actions {
-  display: inline-flex;
-  gap: 0.875rem;
-}
-
-.Residue_actions:empty {
-  display: none;
-}
-
-.Residue_actions button {
-  font: inherit;
-  color: var(--color-accent);
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
-}
-
-.Residue_actions button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-@media (max-width: 899px) {
-  .Residue_actions button {
-    min-height: 2.75rem;
   }
 }
