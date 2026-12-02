@@ -368,79 +368,12 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   width: max(0.625rem, 1.3888888889vw);
 }
 
-/* Navigation */
-.Nav_nav {
-  position: fixed;
-  top: var(--indent);
-  right: var(--indent);
-  text-align: right;
-  z-index: 50;
-}
-
-.Nav_nav:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 100vw;
-  pointer-events: none;
-}
-
-@media (max-width: 899px) {
-  .Nav_nav {
-    display: none;
-  }
-}
-
-@media (min-width: 900px) {
-  .Nav_navLinks {
-    margin-top: calc(-0.25 * var(--indent));
-  }
-}
-
-.Nav_linkItem {
-  margin-bottom: 0.4em;
-}
-
-@media (max-width: 767px) {
-  .Nav_linkItem {
-    flex: 0 0 auto;
-  }
-}
-
-@media (min-width: 1440px) {
-  .Nav_linkItem {
-    font-size: max(1rem, 0.9259259259vw);
-  }
-}
-
+/* Navigation (link styles shared by the bottom bar) */
 .Nav_navLink {
   display: inline-block;
   padding: 0.04em 0.18em;
   line-height: 1.12;
   transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.Nav_navLink.Nav_isActive {
-  cursor: default;
-  background-color: var(--color-default);
-  color: var(--color-aux);
-  text-decoration: underline;
-}
-
-@media (any-hover: hover) {
-  .Nav_navLink:hover {
-    background-color: var(--color-default);
-    color: var(--color-aux);
-    text-decoration: line-through;
-  }
-  .Nav_navLinks:hover .Nav_isActive:not(:hover) {
-    text-decoration: underline;
-  }
-}
-
-.Nav_extraNav {
-  display: none;
 }
 
 /* Contact Footer & Sticky Bottom Bar */
@@ -497,12 +430,6 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   }
 }
 
-@media (min-width: 900px) {
-  .Contact_navLinks.Contact_mobileOnlyNav {
-    display: none;
-  }
-}
-
 .Contact_navLinks a {
   display: inline-block;
   color: inherit;
@@ -516,7 +443,42 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   cursor: default;
   background-color: var(--color-default);
   color: var(--color-aux);
+}
+
+/* Inside a section (a project page): the section link reads as the way back. */
+.Contact_navLinks a.Nav_isParent {
   text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.Nav_parentArrow {
+  display: inline-block;
+  margin-right: 0.2em;
+  vertical-align: -0.1em;
+}
+
+/* Keyboard focus: an accent fill. An outline would be clipped by the
+   overflow-hidden reveal mask around each link. */
+.Contact_navLinks a:focus-visible,
+.Contact_email a:focus-visible {
+  outline: none;
+  background-color: var(--color-accent);
+  color: var(--color-aux);
+}
+
+/* Phones: grow each link's hit area to the height of the bar (about 40px)
+   without changing how it looks. */
+@media (max-width: 899px) {
+  .Contact_navLinks a,
+  .Contact_email a {
+    position: relative;
+  }
+  .Contact_navLinks a::after,
+  .Contact_email a::after {
+    content: '';
+    position: absolute;
+    inset: -12px -0.4em;
+  }
 }
 
 @media (any-hover: hover) {
@@ -524,9 +486,6 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
     background-color: var(--color-default);
     color: var(--color-aux);
     text-decoration: line-through;
-  }
-  .Contact_navLinks:hover .Nav_isActive:not(:hover) {
-    text-decoration: underline;
   }
 }
 
@@ -571,11 +530,6 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
     color: var(--color-aux);
     text-decoration: line-through;
   }
-}
-
-.Contact_email a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .Contact_emailShort {
@@ -999,10 +953,6 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
     left: 0;
     margin-bottom: 0;
   }
-}
-
-.HomeHero_contact {
-  display: none;
 }
 
 /* Spacer & PageTitle */
@@ -1614,9 +1564,6 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
     grid-template-columns: 3fr 4fr 4.5fr;
     gap: calc(var(--indent) * 2.25);
     align-items: start;
-    /* Right rail for the fixed top-right nav ("Playground" is its widest
-       item), so the Experience column never scrolls underneath it. */
-    padding-right: calc(max(0.875rem, 0.8101851852vw) * 6.6 + var(--indent) * 1.5);
   }
 }
 
@@ -1858,16 +1805,14 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   flex-direction: column;
 }
 
-/* Banner-only case study: full-bleed hero with its own back link and a
-   metadata overlay; the site nav and footer are hidden on this page. */
+/* Banner-only case study: full-bleed hero with a metadata bar under it.
+   The bottom nav bar stays; the corner rects are hidden. */
 body.Banner_page .Layout_pageWrapper {
   padding: 0;
 }
 
 body.Banner_page .TopBottomRects_rectTop,
-body.Banner_page .TopBottomRects_rectBottom,
-body.Banner_page .Nav_nav,
-body.Banner_page .Layout_contactWrapper {
+body.Banner_page .TopBottomRects_rectBottom {
   display: none;
 }
 
@@ -3594,13 +3539,9 @@ body.Banner_page .Layout_contactWrapper {
   .Back_pill {
     min-height: 36px;
   }
-
-  .Contact_contact.Contact_noNav {
-    justify-content: flex-end;
-  }
 }
 
-/* Room for the pill above the case study title. */
+/* Room for the Back to playground pill above an open experiment. */
 .Project_backSpace {
   margin-top: calc(36px + var(--indent) * 1.75);
 }
@@ -3608,14 +3549,6 @@ body.Banner_page .Layout_contactWrapper {
 @media (min-width: 900px) {
   .Project_backSpace {
     margin-top: calc(44px + var(--indent) * 1.5);
-  }
-}
-
-/* Banner case studies: the image starts below the pill on phones, where
-   the banner is too short to carry it. On desktop it sits over the photo. */
-@media (max-width: 899px) {
-  body.Banner_page .Layout_pageWrapper {
-    padding-top: calc(36px + var(--indent) * 2);
   }
 }
 
@@ -4147,14 +4080,18 @@ body.Banner_page .Layout_contactWrapper {
   outline-offset: 4px;
 }
 
-/* About scrolls long text past the bottom-right email/year; back them with
-   the page colour so the two never print over each other. */
+/* Desktop: the bar floats over pages, photos and the home culture canvas.
+   A soft patch of paper behind each group keeps it readable everywhere. */
 @media (min-width: 900px) {
-  .Contact_aboutPage .Contact_year {
+  .Contact_navLinks,
+  .Contact_year {
     background-color: var(--color-aux);
     padding: 0.35em 0.5em;
     margin: -0.35em -0.5em;
     box-shadow: 0 0 0.75rem 0.5rem var(--color-aux);
+  }
+  .Contact_year {
+    margin: 0 -0.5em -0.35em 0;
   }
 }
 
@@ -4192,6 +4129,14 @@ body.Banner_page .Layout_contactWrapper {
    the year, so the year steps aside. */
 @media (max-width: 360px) {
   .Contact_year > :not(.Contact_email) {
+    display: none;
+  }
+}
+
+/* Project pages add a back arrow to Projects, so the year steps aside a
+   little sooner. */
+@media (max-width: 390px) {
+  .Contact_contact:has(.Nav_isParent) .Contact_year > :not(.Contact_email) {
     display: none;
   }
 }
@@ -4237,7 +4182,8 @@ body.Banner_page .Layout_contactWrapper {
   }
 
   .Soon_card {
-    bottom: var(--indent);
+    /* Clear the bottom nav bar. */
+    bottom: calc(var(--indent) * 2 + 1.5rem);
     right: auto;
     width: calc(var(--col) * 4 + var(--indent) * 3);
     padding: calc(var(--indent) * 1.5);

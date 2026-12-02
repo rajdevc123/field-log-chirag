@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Mail } from 'lucide-react';
+import { ArrowLeft, Mail } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { siteConfig } from '@/content/site';
 import { BodyCopyMedium } from './Text';
@@ -15,59 +15,47 @@ const NAV_ITEMS = [
   { href: '/about', label: 'About' },
 ];
 
+// The one site nav: a bottom bar on every page and at every width. Links on
+// the left, email and year on the right. It lives in StefanChrome, outside
+// the per-route <main>, so it never swaps out between pages.
 export function SiteFooter({
   show = true,
   delay = 0.65,
-  hideNav = false,
 }: {
   show?: boolean;
   delay?: number;
-  /** Project pages swap the nav for the Back to projects pill. */
-  hideNav?: boolean;
 }) {
   const pathname = usePathname();
-  const isHome = pathname === '/';
-  const isWork = pathname === '/work';
-  const isAbout = pathname === '/about';
-
-  // Same four items in the same order on every page, so a link never shifts
-  // position between pages (Home is shown as the active item on /).
-  const navItemsForPage = NAV_ITEMS;
   const email = siteConfig.links.find((l) => l.href.startsWith('mailto:'));
 
-  // On desktop (>= 900px), the bottom-left nav is shown on Home (/) and Projects (/work).
-  // On mobile/tablet (< 900px), the bottom-left nav is shown on ALL pages as a unified sticky bottom bar.
-  const showDesktopBottomNav = isHome || isWork;
-
   return (
-    <div
-      className={`Contact_contact${hideNav ? ' Contact_noNav' : ''}${
-        isAbout ? ' Contact_aboutPage' : ''
-      }`}
-    >
-      {/* Sticky bottom-left navigation bar:
-          - Desktop (>= 900px): active on Home (/) and Projects (/work)
-          - Mobile (< 900px): active across ALL pages for consistent thumb-friendly navigation */}
-      {!hideNav && (
-      <nav
-        className={`Contact_navLinks ${
-          showDesktopBottomNav ? '' : 'Contact_mobileOnlyNav'
-        }`.trim()}
-        aria-label="Primary Navigation"
-      >
-        {navItemsForPage.map((item, idx) => {
-          const isActive =
-            item.href === '/'
-              ? pathname === '/'
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+    <div className="Contact_contact">
+      <nav className="Contact_navLinks" aria-label="Primary">
+        {NAV_ITEMS.map((item, idx) => {
+          const isCurrent = pathname === item.href;
+          // Inside a section (a project page under /work): the section link
+          // stays clickable and shows a back arrow.
+          const isParent =
+            item.href !== '/' && !isCurrent && pathname.startsWith(`${item.href}/`);
 
           return (
             <BodyCopyMedium key={item.href} as="span">
-              <RevealMask show={show} delay={delay + 0.08 * idx}>
+              <RevealMask show={show} delay={delay + 0.05 * idx}>
                 <Link
                   href={item.href}
-                  className={`Nav_navLink ${isActive ? 'Nav_isActive' : ''}`.trim()}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`Nav_navLink${isCurrent ? ' Nav_isActive' : ''}${
+                    isParent ? ' Nav_isParent' : ''
+                  }`}
                 >
+                  {isParent && (
+                    <ArrowLeft
+                      className="Nav_parentArrow"
+                      size={13}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  )}
                   {item.label}
                 </Link>
               </RevealMask>
@@ -75,13 +63,11 @@ export function SiteFooter({
           );
         })}
       </nav>
-      )}
 
-      {/* Bottom right: email (reachable from every page) and the year */}
-      <div className="Contact_year" style={{ pointerEvents: 'auto' }}>
+      <div className="Contact_year">
         {email && (
           <BodyCopyMedium as="span" className="Contact_email">
-            <RevealMask show={show} delay={delay + 0.16}>
+            <RevealMask show={show} delay={delay + 0.2}>
               <a href={email.href} aria-label={`Email ${email.label}`}>
                 <span className="Contact_emailFull">{email.label}</span>
                 <span className="Contact_emailShort" aria-hidden="true">
@@ -92,7 +78,7 @@ export function SiteFooter({
           </BodyCopyMedium>
         )}
         <BodyCopyMedium as="span">
-          <RevealMask show={show} delay={delay + 0.2}>
+          <RevealMask show={show} delay={delay + 0.25}>
             {siteConfig.year}
           </RevealMask>
         </BodyCopyMedium>

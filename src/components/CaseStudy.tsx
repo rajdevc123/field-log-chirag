@@ -9,7 +9,6 @@ import { siteConfig } from '@/content/site';
 import { BodyCopyLarge, BodyCopyMedium, Title } from './Text';
 import { RevealMask } from './RevealMask';
 import { PageTitle } from './MarqueeHeading';
-import { SiteFooter } from './SiteFooter';
 
 function isVideoSrc(src: string) {
   return /\.(mp4|webm|mov)$/i.test(src);
@@ -500,8 +499,7 @@ export function CaseStudy({
 
   return (
     <div id="project" className="Project_project">
-      {/* Leaves room for the Back to projects pill above the title */}
-      <div className="Spacer_spacer Project_backSpace" />
+      <div className="Spacer_spacer" />
 
       <PageTitle
         title={project.titleParts || [project.title]}

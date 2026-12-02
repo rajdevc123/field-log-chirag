@@ -9,7 +9,6 @@ import { easeOutExpo } from './easings';
 import { BodyCopyLarge, BodyCopyMedium, BodyCopySmall, Title } from './Text';
 import { RevealMask } from './RevealMask';
 import { PageTitle } from './MarqueeHeading';
-import { SiteFooter } from './SiteFooter';
 
 interface WorkIndexProps {
   groups: ProjectContextGroup[];

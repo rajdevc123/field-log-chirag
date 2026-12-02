@@ -7,7 +7,6 @@ import { siteConfig } from '@/content/site';
 import { BodyCopyLarge, HeroTitle, Subtitle } from './Text';
 import { RevealMask } from './RevealMask';
 import { Sep, SlicedText } from './MarqueeHeading';
-import { SiteFooter } from './SiteFooter';
 import { Culture } from './Culture';
 
 // Every word is cut into the same number of slices, which slide into place once.
@@ -187,9 +186,6 @@ export function HomeHero() {
           </div>
         </div>
 
-        <div className="HomeHero_contact">
-          <SiteFooter show={true} delay={0.4} />
-        </div>
       </section>
     </div>
   );
