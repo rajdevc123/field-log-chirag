@@ -3,14 +3,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import type { PlaygroundItem } from '@/content/getPlayground';
 import { easeOutExpo } from './easings';
 import { BodyCopyLarge, BodyCopyMedium, Title } from './Text';
 import { RevealMask } from './RevealMask';
 import { PageTitle } from './MarqueeHeading';
-import { BackToPlayground } from './BackToPlayground';
 
 function splitPlaygroundTitle(title: string): [string, string] {
   const clean = title.replace(/\s*—\s*/g, ' ').trim();
@@ -38,6 +37,51 @@ const playgroundHref = (slug: string) =>
 /** Let modified clicks (new tab, etc.) fall through to the browser. */
 function isPlainClick(e: React.MouseEvent) {
   return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+}
+
+/**
+ * Thumbnail loop for the "More in Playground" strip. It rests on a still and
+ * plays only while its card is hovered or focused, so the strip doesn't
+ * compete with the piece being watched.
+ */
+function SwitcherVideo({ src, poster }: { src: string; poster?: string }) {
+  const ref = React.useRef<HTMLVideoElement>(null);
+
+  React.useEffect(() => {
+    const video = ref.current;
+    const card = video?.closest('a');
+    if (!video || !card) return;
+    const play = () => {
+      video.play().catch(() => {});
+    };
+    const stop = () => {
+      video.pause();
+      video.currentTime = 0;
+    };
+    card.addEventListener('mouseenter', play);
+    card.addEventListener('focus', play);
+    card.addEventListener('mouseleave', stop);
+    card.addEventListener('blur', stop);
+    return () => {
+      card.removeEventListener('mouseenter', play);
+      card.removeEventListener('focus', play);
+      card.removeEventListener('mouseleave', stop);
+      card.removeEventListener('blur', stop);
+    };
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      // Without a poster, the fragment makes Safari paint the first frame.
+      src={poster ? src : `${src}#t=0.1`}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      poster={poster || undefined}
+    />
+  );
 }
 
 function PlaygroundMediaViewer({ item }: { item: PlaygroundItem }) {
@@ -343,12 +387,6 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
     ? splitPlaygroundTitle(activeItem.title)
     : ['Playground'];
 
-  const nextItem = React.useMemo(() => {
-    if (!activeItem) return null;
-    const idx = items.findIndex((i) => i.slug === activeItem.slug);
-    return items[(idx + 1) % items.length] || null;
-  }, [activeItem, items]);
-
   const otherItems = React.useMemo(() => {
     if (!activeItem) return items;
     return items.filter((i) => i.slug !== activeItem.slug);
@@ -356,17 +394,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
 
   return (
     <div id="projects" className="Projects_projects">
-      <AnimatePresence>
-        {activeItem && (
-          <BackToPlayground show={true} onClick={closeExperiment} />
-        )}
-      </AnimatePresence>
-
-      <div
-        className={`Spacer_spacer ${
-          activeItem ? 'Project_backSpace' : ''
-        }`.trim()}
-      />
+      <div className="Spacer_spacer" />
 
       {/* Top-Left Title: "Playground" in grid view, or the selected piece's 2-line title when clicked */}
       <div key={activeItem ? activeItem.slug : 'playground-root'}>
@@ -494,6 +522,7 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
         /* STATE 2: Option B — In-Flow Dual-Column (Data on Left, Media on Right) */
         <motion.div
           key={`playground-detail-${activeItem.slug}`}
+          className="Playground_detail"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: easeOutExpo }}
@@ -559,8 +588,27 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
               <PlaygroundMediaViewer item={activeItem} />
 
               {/* Switcher Strip of other experiments (excludes active item & avoids heavy 3D iframes in tiny thumbs) */}
-              <div className="Playground_switcherSection">
-                <div className="Playground_switcherLabel">More in Playground</div>
+              <nav
+                className="Playground_switcherSection"
+                aria-label="More in Playground"
+              >
+                <div className="Playground_switcherHeader">
+                  <span className="Playground_switcherLabel">
+                    More in Playground
+                  </span>
+                  <Link
+                    href="/playground"
+                    scroll={false}
+                    className="Playground_switcherAll"
+                    onClick={(e) => {
+                      if (!isPlainClick(e)) return;
+                      e.preventDefault();
+                      closeExperiment();
+                    }}
+                  >
+                    All pieces
+                  </Link>
+                </div>
                 <div className="Playground_switcherGrid">
                   {otherItems.map((other) => (
                     <Link
@@ -578,14 +626,9 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                     >
                       <div className="Playground_switcherThumb">
                         {isVideoSrc(other.thumbnail) ? (
-                          <video
+                          <SwitcherVideo
                             src={other.thumbnail}
-                            autoPlay
-                            muted
-                            loop
-                            playsInline
-                            preload="metadata"
-                            poster={other.poster || undefined}
+                            poster={other.poster}
                           />
                         ) : isHtmlSrc(other.thumbnail) ? (
                           other.poster ? (
@@ -614,34 +657,9 @@ export function PlaygroundGrid({ items }: { items: PlaygroundItem[] }) {
                     </Link>
                   ))}
                 </div>
-              </div>
+              </nav>
             </section>
           </div>
-
-          {/* In-flow Next Piece Footer */}
-          {nextItem && (
-            <footer className="Project_footer Project_show Playground_footerInFlow">
-              <div className="Project_footerLinkWrapper">
-                <Link
-                  href={playgroundHref(nextItem.slug)}
-                  replace
-                  scroll={false}
-                  className="Project_nextLink"
-                  aria-label={`Next: ${nextItem.title}`}
-                  onClick={(e) => {
-                    if (!isPlainClick(e)) return;
-                    e.preventDefault();
-                    openExperiment(nextItem.slug, 'replace');
-                  }}
-                />
-                <Title className="Project_nextLinkLabel">
-                  <RevealMask show={true} delay={0.2}>
-                    Next Piece
-                  </RevealMask>
-                </Title>
-              </div>
-            </footer>
-          )}
         </motion.div>
       )}
     </div>
