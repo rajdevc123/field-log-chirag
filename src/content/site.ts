@@ -18,7 +18,7 @@ export const siteConfig = {
   metadata: {
     title: 'Chirag Rajdeo | New Media Design',
     description:
-      'Multidisciplinary designer interested in human-computer interaction, emerging technologies and human behaviour. Exploring how interactive systems can shape experiences across physical and digital environments. Currently pursuing New Media Design at NID Gandhinagar.',
+      'Multidisciplinary designer pursuing an M.Des in New Media Design at NID Gandhinagar, working across HCI, physical computing, generative AI and speculative design.',
     url: 'https://field-log-chirag.vercel.app',
   },
   identity: {
