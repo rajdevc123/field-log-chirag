@@ -74,7 +74,7 @@ export function SkillIndex() {
   return (
     <div ref={rootRef} className={`SkillIndex_root${nudge ? ' is-nudging' : ''}`}>
       <p className={`SkillIndex_hint${anyOpen ? ' is-hidden' : ''}`}>
-        Open an area to see the tools and methods behind it
+        Open a capability to see the tools and methods behind it
       </p>
       {SKILL_PILLARS.map((p, i) => {
         const panelId = `skills-${p.code}`;

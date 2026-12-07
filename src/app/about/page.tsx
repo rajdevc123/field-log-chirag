@@ -86,8 +86,9 @@ export default function AboutPage() {
           <div className="AboutField_col AboutField_cellText">
             <SectionBlock label="Introduction" delay={0.05}>
               <p className="AboutField_introText">
-                Hello! I am a multidisciplinary designer pursuing my Master&apos;s
-                in New Media Design at NID Gandhinagar, building on five years in
+                Hello! I am Chirag. A multidisciplinary designer pursuing my
+                Master&apos;s in New Media Design at NID Gandhinagar, building on
+                five years in
                 visual communication, film production, and learning experience
                 design. Working across human-computer interaction, physical
                 computing, generative AI, and speculative design, I build both
@@ -96,7 +97,7 @@ export default function AboutPage() {
               </p>
             </SectionBlock>
 
-            <SectionBlock label="Skills" delay={0.1}>
+            <SectionBlock label="Capabilities" delay={0.1}>
               <SkillIndex />
             </SectionBlock>
           </div>
