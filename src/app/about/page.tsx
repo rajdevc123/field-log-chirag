@@ -4,6 +4,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { InfiniteScroller } from '@/components/InfiniteScroller';
 import { AssociativeHero } from '@/components/AssociativeHero';
+import { SkillIndex } from '@/components/SkillIndex';
 
 const EXPERIENCE = [
   {
@@ -17,41 +18,6 @@ const EXPERIENCE = [
     meta: 'Creative Producer · 2020–2022',
     description:
       'Produced 20+ digital campaigns for brands including OnePlus, Reckitt, SBI, Marico and Meta. Worked across pitches, storyboards and production, coordinating creative teams and collaborators from concept through final delivery.',
-  },
-];
-
-const SKILLS = [
-  {
-    category: 'Physical Computing & Fabrication',
-    items:
-      'Arduino, ESP32, sensors and actuators, circuit prototyping, microcontrollers, soldering, 3D printing, rapid prototyping.',
-  },
-  {
-    category: 'Creative Coding & Interactive Media',
-    items:
-      'TouchDesigner, MadMapper, Processing, Python, interactive installations.',
-  },
-  {
-    category: 'AI & Agentic Workflows',
-    items:
-      'Claude, Cursor, Codex, local LLMs (Ollama), computer vision, AI-assisted prototyping.',
-  },
-  {
-    category: 'Interaction & Experience Design',
-    items:
-      'Interaction design, physical-digital integration, experience design, research-led making, rapid prototyping, cross-disciplinary collaboration.',
-  },
-  {
-    category: 'Design & Prototyping',
-    items: 'Figma, Photoshop, Illustrator, InDesign, Miro.',
-  },
-  {
-    category: '3D, Motion & Video',
-    items: 'Blender, After Effects, Premiere Pro, DaVinci Resolve.',
-  },
-  {
-    category: 'Audio & Voice',
-    items: 'ElevenLabs, speech pipelines (STT, TTS, VAD), sound design, Audacity.',
   },
 ];
 
@@ -93,7 +59,6 @@ function SectionBlock({
       transition={{ duration: 0.45, delay, ease: 'easeOut' }}
     >
       <h2 className="AboutField_label">
-        <span className="AboutField_labelMarker" aria-hidden="true" />
         <span>{label}</span>
       </h2>
       <div className="AboutField_content">{children}</div>
@@ -107,27 +72,62 @@ export default function AboutPage() {
       <InfiniteScroller>
         <AssociativeHero />
 
+        {/* Desktop rows: photo | introduction + skills, contact | experience + education.
+            On mobile: photo, intro, skills, work, contact. */}
         <div className="AboutField_grid">
-          {/* Column 1 — Identity, Photo, Resume & Contact */}
-          <div className="AboutField_col AboutField_colIdentity">
+          <figure className="AboutField_portrait AboutField_cellPhoto">
+            <img
+              src="/about-portrait-close.webp"
+              alt="Chirag Rajdeo"
+              className="AboutField_portraitImg"
+            />
+          </figure>
+
+          <div className="AboutField_col AboutField_cellText">
             <SectionBlock label="Introduction" delay={0.05}>
               <p className="AboutField_introText">
-                Multidisciplinary designer interested in human-computer
-                interaction, emerging technologies and human behaviour. Exploring
-                how interactive systems can shape experiences across physical and
-                digital environments. Currently pursuing New Media Design at NID
-                Gandhinagar.
+                Hello! I am a multidisciplinary designer pursuing my Master&apos;s
+                in New Media Design at NID Gandhinagar, building on five years in
+                visual communication, film production, and learning experience
+                design. Working across human-computer interaction, physical
+                computing, generative AI, and speculative design, I build both
+                functional systems for today and critical prototypes that
+                question how we might live with technology tomorrow.
               </p>
-
-              <figure className="AboutField_portrait">
-                <img
-                  src="/about-portrait-duotone.jpg"
-                  alt="Chirag Rajdeo"
-                  className="AboutField_portraitImg"
-                />
-              </figure>
             </SectionBlock>
 
+            <SectionBlock label="Skills" delay={0.1}>
+              <SkillIndex />
+            </SectionBlock>
+          </div>
+
+          <div className="AboutField_subgrid AboutField_cellWork">
+            <SectionBlock label="Experience" delay={0.15}>
+              <div className="AboutField_entryList">
+                {EXPERIENCE.map((item) => (
+                  <article key={item.org} className="AboutField_entry">
+                    <h3 className="AboutField_org">{item.org}</h3>
+                    <p className="AboutField_meta">{item.meta}</p>
+                    <p className="AboutField_entryDesc">{item.description}</p>
+                  </article>
+                ))}
+              </div>
+            </SectionBlock>
+
+            <SectionBlock label="Education" delay={0.25}>
+              <div className="AboutField_eduList">
+                {EDUCATION.map((edu) => (
+                  <div key={edu.institution} className="AboutField_eduItem">
+                    <h3 className="AboutField_org">{edu.institution}</h3>
+                    <p className="AboutField_eduDegree">{edu.degree}</p>
+                    <p className="AboutField_meta">{edu.period}</p>
+                  </div>
+                ))}
+              </div>
+            </SectionBlock>
+          </div>
+
+          <div className="AboutField_cellContact">
             <SectionBlock label="Contact" delay={0.12}>
               <div className="AboutField_contact">
                 <p className="AboutField_bodyText">
@@ -175,81 +175,6 @@ export default function AboutPage() {
                     </a>
                   </li>
                 </ul>
-              </div>
-            </SectionBlock>
-          </div>
-
-          {/* Column 2 — Thinking and personality */}
-          <div className="AboutField_col AboutField_colNarrative">
-            <SectionBlock label="Approach" delay={0.1}>
-              <p className="AboutField_bodyText">
-                I find myself drawn to the spaces between disciplines, connecting
-                ideas from design, technology, art, science and sociology.
-                I&apos;m curious about how seemingly unrelated things inform one
-                another, and enjoy following questions into unfamiliar
-                territories. I believe in staying curious, exploring without
-                predetermined answers and allowing unexpected connections to
-                shape what I make and how I think.
-              </p>
-            </SectionBlock>
-
-            <SectionBlock label="Interests" delay={0.15}>
-              <p className="AboutField_bodyText">
-                I&apos;m interested in human-computer interaction, embodied
-                technologies, artificial intelligence, sensory experiences, human
-                behaviour and the evolving relationship between people and
-                machines. I&apos;m particularly drawn to the possibilities that
-                emerge when technology moves beyond screens and into our
-                physical, social and everyday environments.
-              </p>
-            </SectionBlock>
-
-            <SectionBlock label="A Little About Me" delay={0.2}>
-              <p className="AboutField_bodyText">
-                Outside of design, I&apos;m usually running, exploring the
-                outdoors, sketching or taking apart some new gadget just to see
-                how it works. I have a habit of collecting electronic components
-                and bits of hardware that might come in handy someday.
-              </p>
-            </SectionBlock>
-          </div>
-
-          {/* Column 3 — Professional information */}
-          <div className="AboutField_col AboutField_colProfessional">
-            <SectionBlock label="Experience" delay={0.15}>
-              <div className="AboutField_entryList">
-                {EXPERIENCE.map((item) => (
-                  <article key={item.org} className="AboutField_entry">
-                    <h3 className="AboutField_org">{item.org}</h3>
-                    <p className="AboutField_meta">{item.meta}</p>
-                    <p className="AboutField_entryDesc">{item.description}</p>
-                  </article>
-                ))}
-              </div>
-            </SectionBlock>
-
-            <SectionBlock label="Skills" delay={0.2}>
-              <div className="AboutField_skillList">
-                {SKILLS.map((group) => (
-                  <div key={group.category} className="AboutField_skillGroup">
-                    <h3 className="AboutField_skillCategory">
-                      {group.category}
-                    </h3>
-                    <p className="AboutField_skillItems">{group.items}</p>
-                  </div>
-                ))}
-              </div>
-            </SectionBlock>
-
-            <SectionBlock label="Education" delay={0.25}>
-              <div className="AboutField_eduList">
-                {EDUCATION.map((edu) => (
-                  <div key={edu.institution} className="AboutField_eduItem">
-                    <h3 className="AboutField_org">{edu.institution}</h3>
-                    <p className="AboutField_eduDegree">{edu.degree}</p>
-                    <p className="AboutField_meta">{edu.period}</p>
-                  </div>
-                ))}
               </div>
             </SectionBlock>
           </div>

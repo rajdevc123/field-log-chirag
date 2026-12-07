@@ -1565,11 +1565,20 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 @media (min-width: 900px) {
   .AboutField_grid {
     display: grid;
-    grid-template-columns: 3fr 4fr 4.5fr;
-    gap: calc(var(--indent) * 2.25);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    grid-template-areas:
+      'photo text'
+      'contact work';
+    gap: 3.25rem calc(var(--indent) * 3);
     align-items: start;
   }
+
+  .AboutField_cellPhoto { grid-area: photo; max-width: 24rem; }
+  .AboutField_cellText { grid-area: text; }
+  .AboutField_cellWork { grid-area: work; }
+  .AboutField_cellContact { grid-area: contact; max-width: 24rem; }
 }
+
 
 .AboutField_col {
   display: flex;
@@ -1578,17 +1587,28 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   min-width: 0;
 }
 
+.AboutField_cellText {
+  max-width: 40rem;
+}
+
 @media (min-width: 900px) {
   .AboutField_col {
-    gap: 3rem;
+    gap: 3.25rem;
   }
+}
 
-  .AboutField_colIdentity {
-    max-width: 21rem;
-  }
+/* Experience | Education, side by side inside the right column */
+.AboutField_subgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
 
-  .AboutField_colNarrative {
-    max-width: 29rem;
+@media (min-width: 1100px) {
+  .AboutField_subgrid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: calc(var(--indent) * 2.25);
+    align-items: start;
   }
 }
 
@@ -1599,9 +1619,7 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 
 /* Understated section label with subtle hover marker */
 .AboutField_label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+  display: block;
   font-family: 'HelveticaNowDisplay-Medium', sans-serif;
   font-weight: 500;
   font-size: 0.72rem;
@@ -1609,24 +1627,6 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   text-transform: uppercase;
   color: var(--color-accent);
   margin: 0 0 0.85rem 0;
-}
-
-.AboutField_labelMarker {
-  display: inline-block;
-  width: 0.55rem;
-  height: 1px;
-  background-color: var(--color-accent);
-  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.AboutField_section:hover .AboutField_labelMarker {
-  width: 1.25rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .AboutField_labelMarker {
-    transition: none;
-  }
 }
 
 .AboutField_introText {
@@ -1637,7 +1637,7 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
 }
 
 .AboutField_portrait {
-  margin: 2rem 0 0 0;
+  margin: 0;
   padding: 0;
   width: 100%;
   max-width: 100%;
@@ -1697,32 +1697,276 @@ html:not(.loaded) .SlicedText_iteration:nth-last-child(8) { animation-delay: 0.4
   margin: 0.55rem 0 0 0;
 }
 
-.AboutField_skillList {
+/* Skills — node graph (SkillGraph.tsx), full width under the three columns */
+
+/* Skills — collapsible index (SkillIndex.tsx), under the introduction */
+.SkillIndex_root {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  border-bottom: 1px solid rgba(37, 37, 38, 0.14);
 }
 
-.AboutField_skillGroup {
+.SkillIndex_pillar {
+  border-top: 1px solid rgba(37, 37, 38, 0.14);
+}
+
+.SkillIndex_pillarHead {
+  margin: 0;
+  font: inherit;
+}
+
+.SkillIndex_toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  color: var(--color-default);
+  font-family: 'HelveticaNowDisplay-Bold', sans-serif;
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.3;
+}
+
+.SkillIndex_toggle:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.SkillIndex_toggle .SkillIndex_code {
+  flex: none;
+  width: 2.1rem;
+  font-family: 'HelveticaNowDisplay-Medium', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.SkillIndex_pillarTitle {
+  flex: 1;
+  transition: color 0.18s ease;
+}
+
+.SkillIndex_toggle:hover .SkillIndex_pillarTitle {
+  color: var(--color-accent);
+}
+
+.SkillIndex_count {
+  font-family: 'HelveticaNowDisplay-Medium', sans-serif;
+  font-size: 0.8rem;
+  color: rgba(37, 37, 38, 0.45);
+  transition: opacity 0.25s ease;
+}
+
+.SkillIndex_pillar.is-open .SkillIndex_count {
+  opacity: 0;
+}
+
+/* plus that turns into a minus */
+.SkillIndex_icon {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 11px;
+  height: 11px;
+}
+
+.SkillIndex_icon::before,
+.SkillIndex_icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 11px;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.SkillIndex_icon::after {
+  transform: rotate(90deg);
+}
+
+.SkillIndex_pillar.is-open .SkillIndex_icon::after {
+  transform: rotate(0deg);
+}
+
+.SkillIndex_panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.SkillIndex_pillar.is-open .SkillIndex_panel {
+  grid-template-rows: 1fr;
+}
+
+.SkillIndex_panelInner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.5s;
+}
+
+.SkillIndex_pillar.is-open .SkillIndex_panelInner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* a practice's sections, side by side */
+.SkillIndex_subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem calc(var(--indent) * 1.5);
+  padding: 0.2rem 0 1.5rem 2.85rem;
+}
+
+/* one row per practice on wide screens */
+@media (min-width: 1100px) {
+  .SkillIndex_subs {
+    grid-template-columns: repeat(var(--subs, 4), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .SkillIndex_subs {
+    padding-left: 0;
+  }
+}
+
+.SkillIndex_sub {
+  min-width: 0;
+}
+
+.SkillIndex_subHead {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-}
-
-.AboutField_skillCategory {
+  gap: 0.1rem;
+  margin: 0 0 0.4rem 0;
   font-family: 'HelveticaNowDisplay-Bold', sans-serif;
   font-weight: 700;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   line-height: 1.3;
   color: var(--color-default);
-  margin: 0;
 }
 
-.AboutField_skillItems {
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: rgba(37, 37, 38, 0.82);
+.SkillIndex_subHead .SkillIndex_code {
+  font-family: 'HelveticaNowDisplay-Medium', sans-serif;
+  font-weight: 400;
+  font-size: 0.7rem;
+  color: rgba(37, 37, 38, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.SkillIndex_items {
+  list-style: none;
   margin: 0;
+  padding: 0;
+}
+
+.SkillIndex_item {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: rgba(37, 37, 38, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SkillIndex_panel,
+  .SkillIndex_panelInner,
+  .SkillIndex_icon::before,
+  .SkillIndex_icon::after {
+    transition: none;
+  }
+}
+
+/* Items that cross into another practice */
+.SkillIndex_itemText.has-links,
+.SkillIndex_subTitle.has-links,
+.SkillIndex_itemText.is-active,
+.SkillIndex_subTitle.is-active,
+.SkillIndex_itemText.is-related,
+.SkillIndex_subTitle.is-related {
+  cursor: default;
+  outline: none;
+  text-decoration: underline dotted;
+  text-decoration-color: rgba(37, 37, 38, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.18s ease, text-decoration-color 0.18s ease;
+}
+
+.SkillIndex_itemText.is-active,
+.SkillIndex_subTitle.is-active,
+.SkillIndex_itemText.is-related,
+.SkillIndex_subTitle.is-related {
+  color: var(--color-accent);
+  text-decoration-style: solid;
+  text-decoration-color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SkillIndex_itemText,
+  .SkillIndex_subTitle {
+    transition: none !important;
+  }
+}
+
+/* Parked: node-graph version (SkillGraph.tsx), not on the page right now */
+.SkillGraph_root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.SkillGraph_bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: rgba(37, 37, 38, 0.5);
+}
+
+.SkillGraph_path {
+  margin: 0;
+  min-height: 1.35em;
+  color: var(--color-default);
+}
+
+.SkillGraph_hint {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.SkillGraph_frame {
+  position: relative;
+  width: 100%;
+  height: clamp(640px, 84vh, 920px);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 699px) {
+  .SkillGraph_frame {
+    height: 860px;
+  }
+
+  .SkillGraph_hint {
+    display: none;
+  }
+}
+
+.SkillGraph_canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .AboutField_eduList {
@@ -4201,3 +4445,4 @@ body.Banner_page .TopBottomRects_rectBottom {
     color: var(--color-accent);
   }
 }
+
