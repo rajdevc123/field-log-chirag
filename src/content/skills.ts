@@ -56,7 +56,7 @@ export const SKILL_PILLARS: SkillPillar[] = [
   },
   {
     code: '03',
-    title: 'Hardware, Objects & Environments',
+    title: 'Physical & Spatial',
     subs: [
       { code: '03.1', title: 'Physical Computing', tools: ['ESP32', 'Arduino', 'Raspberry Pi', 'Sensors & actuators'] },
       { code: '03.2', title: 'Prototyping & Fabrication', tools: ['AutoCAD', '3D printing', 'Laser cutting', 'Enclosures & mechanisms'] },
