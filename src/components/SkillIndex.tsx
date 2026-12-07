@@ -5,18 +5,16 @@ import { RELATIONS, SKILL_PILLARS } from '@/content/skills';
 
 // The skill stack as a collapsible index. At first glance only the four
 // areas of practice show; each opens to its sections, set side by side with
-// their tools underneath. If the visitor hasn't opened any by the time the
-// index is well into view, all four cascade open on their own.
+// their tools underneath. A short line invites a click, and the first time the
+// index comes into view the + markers nudge one after another. The hint fades
+// once anything has been opened.
 // Items that cross into another practice carry a dotted underline; hovering
 // one lights up whatever it connects to.
-
-const AUTO_OPEN_AT = 0.6; // index top above 60% of the viewport height
-const CASCADE_MS = 180;
 
 export function SkillIndex() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<boolean[]>(() => SKILL_PILLARS.map(() => false));
-  const touched = useRef(false);
+  const [nudge, setNudge] = useState(false);
 
   const related = useMemo(() => {
     const map = new Map<string, Set<string>>();
@@ -30,34 +28,29 @@ export function SkillIndex() {
   const [active, setActive] = useState<string | null>(null);
   const lit = active ? related.get(active) : undefined;
 
-  // Cascade open once the index has been scrolled well into view.
+  // Nudge the + markers once, when the index first comes well into view.
   useEffect(() => {
-    const timers: number[] = [];
-    const check = () => {
-      const el = rootRef.current;
-      if (!el || touched.current) return done();
-      if (window.scrollY <= 0) return;
-      if (el.getBoundingClientRect().top > window.innerHeight * AUTO_OPEN_AT) return;
-      done();
-      SKILL_PILLARS.forEach((_, i) => {
-        timers.push(
-          window.setTimeout(() => {
-            if (touched.current) return;
-            setOpen((prev) => prev.map((v, j) => (j === i ? true : v)));
-          }, i * CASCADE_MS)
-        );
-      });
-    };
-    const done = () => window.removeEventListener('scroll', check);
-    window.addEventListener('scroll', check, { passive: true });
+    const el = rootRef.current;
+    if (!el) return;
+    let timer = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setNudge(true);
+        timer = window.setTimeout(() => setNudge(false), 2000);
+      },
+      { rootMargin: '0px 0px -30% 0px', threshold: 0.6 }
+    );
+    io.observe(el);
     return () => {
-      done();
-      timers.forEach(clearTimeout);
+      io.disconnect();
+      clearTimeout(timer);
     };
   }, []);
 
+  const anyOpen = open.some(Boolean);
   const toggle = (i: number) => {
-    touched.current = true;
     setOpen((prev) => prev.map((v, j) => (j === i ? !v : v)));
   };
 
@@ -79,11 +72,18 @@ export function SkillIndex() {
       : {};
 
   return (
-    <div ref={rootRef} className="SkillIndex_root">
+    <div ref={rootRef} className={`SkillIndex_root${nudge ? ' is-nudging' : ''}`}>
+      <p className={`SkillIndex_hint${anyOpen ? ' is-hidden' : ''}`}>
+        Open an area to see the tools and methods behind it
+      </p>
       {SKILL_PILLARS.map((p, i) => {
         const panelId = `skills-${p.code}`;
         return (
-          <section key={p.code} className={`SkillIndex_pillar${open[i] ? ' is-open' : ''}`}>
+          <section
+            key={p.code}
+            className={`SkillIndex_pillar${open[i] ? ' is-open' : ''}`}
+            style={{ '--i': i } as React.CSSProperties}
+          >
             <h3 className="SkillIndex_pillarHead">
               <button
                 type="button"
